@@ -2655,6 +2655,145 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
 .souv-eb-txt { color: var(--ink-2); }
 .souv-eb-txt b { color: var(--ink); }
 
+
+/* ================= STEP 3: HERO EXPAND, VIEWPORT DEPTH, TIMELINE SCROLL-SYNC & DOCK SLIDER ================= */
+
+/* 1. Viewport-Centered Depth-of-Field (zero sticky-header jump!) */
+.page-stage {
+  will-change: transform;
+  transition: transform 0.36s var(--ease-spring), filter 0.3s ease, border-radius 0.34s ease;
+}
+.shell.modal-open .page-stage {
+  transform: scale(0.966);
+  border-radius: 18px;
+  filter: brightness(0.91);
+  overflow: visible !important;
+}
+.shell.modal-dragging .page-stage {
+  transition: none !important;
+  overflow: visible !important;
+}
+.shell.modal-closing .page-stage {
+  transform: scale(1);
+  border-radius: 0;
+  filter: none;
+  overflow: visible !important;
+}
+
+/* Bot-nav dips softly when any modal is open */
+.bot-nav {
+  transition: transform 0.32s var(--ease-spring), opacity 0.24s ease;
+}
+.shell.modal-open .bot-nav {
+  transform: translateY(20px) scale(0.95);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.shell.modal-dragging .bot-nav {
+  transition: none !important;
+}
+
+/* 2. Hero In-Place Expand & Return Modal Mode */
+.pmodal.hero-mode .pm-sheet {
+  animation: none !important;
+  will-change: transform, opacity, border-radius;
+}
+.pmodal.hero-closing {
+  display: flex !important;
+  pointer-events: none;
+}
+.pmodal.hero-closing .pm-sheet {
+  animation: none !important;
+}
+.pmodal.hero-closing .pm-backdrop {
+  animation: none !important;
+  transition: opacity 0.23s ease !important;
+}
+@keyframes heroLandPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.978); box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.22), var(--shadow-card); }
+  100% { transform: scale(1); }
+}
+.hero-land {
+  animation: heroLandPulse 0.36s var(--ease-spring);
+}
+
+/* 3. Mobile Sticky Mini-Map in Itinerary View (#v-plan) for Live Scroll-Tracking */
+@media (max-width: 900px) {
+  #v-plan:checked ~ .shell .day-bar {
+    position: sticky; top: 52px; z-index: 46;
+  }
+  #v-plan:checked ~ .shell .map-stage {
+    position: sticky !important;
+    top: 100px !important;
+    z-index: 36 !important;
+    height: auto !important;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 6px 20px rgba(20, 20, 18, 0.065);
+  }
+  #v-plan:checked ~ .shell .map-box {
+    height: 214px !important;
+  }
+  #v-plan:checked ~ .shell .plan-side {
+    position: relative;
+    z-index: 12;
+  }
+}
+
+/* Timeline Active Sync Emphasis */
+.tl-row.tl-active .tl-card {
+  box-shadow: 0 0 0 1.8px var(--day-accent), 0 10px 26px rgba(20, 20, 18, 0.085);
+  transform: translateY(-1px);
+}
+.tl-row.tl-active .tl-num {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px var(--day-accent-soft), 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+/* 4. Mobile Floating Bottom Dock Physical Spring Slider */
+@media (max-width: 900px) {
+  .bot-nav {
+    position: fixed;
+    overflow: hidden;
+  }
+  .bot-nav label {
+    position: relative;
+    z-index: 2;
+    border-radius: 22px;
+    transition: color 0.24s ease, transform 0.2s var(--ease-spring);
+  }
+  .bot-nav label:active { transform: scale(0.93); }
+  .bot-nav-slider {
+    position: absolute;
+    top: 5px; bottom: 5px; left: 0;
+    z-index: 1;
+    border-radius: 22px;
+    background: var(--ink);
+    box-shadow: 0 4px 14px rgba(20, 20, 18, 0.22);
+    pointer-events: none;
+    transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring);
+  }
+  html:not(.no-js) #v-plan:checked ~ .shell .bot-nav label[for="v-plan"],
+  html:not(.no-js) #v-explore:checked ~ .shell .bot-nav label[for="v-explore"],
+  html:not(.no-js) #v-map:checked ~ .shell .bot-nav label[for="v-map"],
+  html:not(.no-js) #v-atlas:checked ~ .shell .bot-nav label[for="v-atlas"] {
+    color: #ffffff !important;
+  }
+  html:not(.no-js) #v-plan:checked ~ .shell .bot-nav label[for="v-plan"] .bnav-ico,
+  html:not(.no-js) #v-explore:checked ~ .shell .bot-nav label[for="v-explore"] .bnav-ico,
+  html:not(.no-js) #v-map:checked ~ .shell .bot-nav label[for="v-map"] .bnav-ico,
+  html:not(.no-js) #v-atlas:checked ~ .shell .bot-nav label[for="v-atlas"] .bnav-ico {
+    background: transparent !important;
+    color: #ffffff !important;
+    transform: scale(1.08);
+  }
+}
+
+/* Tactile Press on Cards */
+.ecard-media:active img, .acard-img:active img {
+  transform: scale(0.985);
+}
+
 </style>
 </head>
 <body>
@@ -3046,6 +3185,7 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
   </div>
 
   <nav class="bot-nav" aria-label="底部导航">
+    <span class="bot-nav-slider js-only" id="botNavSlider" aria-hidden="true"></span>
     <label for="v-plan">
       <span class="bnav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
       <span>行程</span>
@@ -3428,6 +3568,7 @@ function syncAllSliders() {
   const vChecked = document.querySelector('input[name="view"]:checked');
   if (vChecked) {
     moveSlider(document.getElementById('deskNavSlider'), document.querySelector(`.desk-nav label[for="${vChecked.id}"]`));
+    moveSlider(document.getElementById('botNavSlider'), document.querySelector(`.bot-nav label[for="${vChecked.id}"]`));
   }
   const dChecked = document.querySelector('input[name="day"]:checked');
   if (dChecked) {
@@ -3449,45 +3590,108 @@ function syncScrollElevation() {
   if (shell) shell.classList.toggle('is-scrolled', window.scrollY > 8);
 }
 
-/* ================= DYNAMIC MODAL ENGINE + DEPTH-OF-FIELD SWIPE ================= */
+/* ================= DYNAMIC MODAL ENGINE + HERO EXPAND + VIEWPORT DEPTH ================= */
 let modalTimers = {};
+const modalHeroOrigin = {};
+
+function getVisibleRect(el) {
+  if (!el || !document.body.contains(el)) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width < 24 || r.height < 24) return null;
+  if (r.bottom < 0 || r.top > window.innerHeight) return null;
+  return r;
+}
+
 function setStageDepth(open) {
   const shell = document.querySelector('.shell');
   const stage = document.getElementById('pageStage');
+  const bnav = document.querySelector('.bot-nav');
   if (!shell || !stage) return;
   if (open) {
+    const originY = Math.round(window.scrollY + window.innerHeight * 0.5);
+    stage.style.transformOrigin = `50% ${originY}px`;
     shell.classList.remove('modal-closing', 'modal-dragging');
     stage.style.transform = '';
     stage.style.borderRadius = '';
     stage.style.filter = '';
+    if (bnav) { bnav.style.transform = ''; bnav.style.opacity = ''; }
     shell.classList.add('modal-open');
   } else {
     shell.classList.remove('modal-open', 'modal-dragging');
     stage.style.transform = '';
     stage.style.borderRadius = '';
     stage.style.filter = '';
+    if (bnav) { bnav.style.transform = ''; bnav.style.opacity = ''; }
     shell.classList.add('modal-closing');
     setTimeout(() => {
-      if (!document.querySelector('.pmodal.open')) shell.classList.remove('modal-closing');
-    }, 240);
+      if (!document.querySelector('.pmodal.open')) {
+        shell.classList.remove('modal-closing');
+        stage.style.transformOrigin = '';
+      }
+    }, 320);
   }
 }
 
-function openModalEl(modalId) {
+function openModalEl(modalId, originEl) {
   const pm = document.getElementById(modalId);
   if (!pm) return;
   clearTimeout(modalTimers[modalId]);
-  pm.classList.remove('closing', 'dragging', 'snapback');
+  pm.classList.remove('closing', 'hero-closing', 'hero-mode', 'dragging', 'snapback');
   const sh = pm.querySelector('.pm-sheet');
   const bd = pm.querySelector('.pm-backdrop');
-  if (sh) { sh.style.transform = ''; sh.scrollTop = 0; }
-  if (bd) bd.style.opacity = '';
-  pm.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  setStageDepth(true);
+  if (sh) {
+    sh.style.transition = '';
+    sh.style.transform = '';
+    sh.style.opacity = '';
+    sh.style.borderRadius = '';
+    sh.style.transformOrigin = '';
+    sh.scrollTop = 0;
+  }
+  if (bd) { bd.style.transition = ''; bd.style.opacity = ''; }
+
+  const heroRect = getVisibleRect(originEl);
+  modalHeroOrigin[modalId] = heroRect ? originEl : null;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (heroRect && sh && !prefersReduced) {
+    pm.classList.add('hero-mode', 'open');
+    document.body.style.overflow = 'hidden';
+    setStageDepth(true);
+
+    const targetRect = sh.getBoundingClientRect();
+    const dx = (heroRect.left + heroRect.width / 2) - (targetRect.left + targetRect.width / 2);
+    const dy = (heroRect.top + heroRect.height / 2) - (targetRect.top + targetRect.height / 2);
+    const scale = Math.max(0.56, Math.min(0.94, heroRect.width / Math.max(targetRect.width, 1)));
+
+    sh.style.transition = 'none';
+    sh.style.transformOrigin = 'center center';
+    sh.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    sh.style.opacity = '0.52';
+    sh.style.borderRadius = '20px';
+    sh.getBoundingClientRect();
+
+    requestAnimationFrame(() => {
+      sh.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-radius 0.34s ease';
+      sh.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      sh.style.opacity = '1';
+      sh.style.borderRadius = '';
+    });
+
+    modalTimers[modalId] = setTimeout(() => {
+      sh.style.transition = '';
+      sh.style.transform = '';
+      sh.style.opacity = '';
+      sh.style.transformOrigin = '';
+    }, 400);
+  } else {
+    pm.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setStageDepth(true);
+  }
 }
 
-function closeModalEl(modalId, afterCb) {
+function closeModalEl(modalId, afterCb, opts) {
+  const o = opts || {};
   const pm = document.getElementById(modalId);
   if (!pm || !pm.classList.contains('open')) {
     if (afterCb) afterCb();
@@ -3497,8 +3701,72 @@ function closeModalEl(modalId, afterCb) {
   pm.classList.remove('dragging', 'snapback');
   const sh = pm.querySelector('.pm-sheet');
   const bd = pm.querySelector('.pm-backdrop');
-  if (sh) sh.style.transform = '';
-  if (bd) bd.style.opacity = '';
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const originEl = modalHeroOrigin[modalId];
+  const heroRect = (!o.fromSwipe && !prefersReduced) ? getVisibleRect(originEl) : null;
+
+  if (o.fromSwipe && sh && !prefersReduced) {
+    // Continue smooth downward swipe momentum instead of snapping!
+    pm.classList.add('hero-closing');
+    pm.classList.remove('open');
+    sh.style.transition = 'transform 0.22s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.2s ease';
+    sh.style.transform = `translateY(${Math.max(window.innerHeight * 0.72, 420)}px)`;
+    sh.style.opacity = '0.35';
+    if (bd) { bd.style.transition = 'opacity 0.2s ease'; bd.style.opacity = '0'; }
+    if (!document.querySelector('.pmodal.open')) {
+      document.body.style.overflow = '';
+      setStageDepth(false);
+    }
+    modalTimers[modalId] = setTimeout(() => {
+      pm.classList.remove('hero-closing', 'hero-mode');
+      sh.style.transition = ''; sh.style.transform = ''; sh.style.opacity = '';
+      if (bd) { bd.style.transition = ''; bd.style.opacity = ''; }
+      if (modalId === 'placeModal') state.activeModalId = null;
+      modalHeroOrigin[modalId] = null;
+      if (afterCb) afterCb();
+    }, 225);
+    return;
+  }
+
+  if (heroRect && sh) {
+    // Shrink smoothly right back into the originating card!
+    const curRect = sh.getBoundingClientRect();
+    const dx = (heroRect.left + heroRect.width / 2) - (curRect.left + curRect.width / 2);
+    const dy = (heroRect.top + heroRect.height / 2) - (curRect.top + curRect.height / 2);
+    const scale = Math.max(0.56, Math.min(0.94, heroRect.width / Math.max(curRect.width, 1)));
+
+    pm.classList.add('hero-closing');
+    pm.classList.remove('open');
+    sh.style.transformOrigin = 'center center';
+    sh.style.transition = 'transform 0.26s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.22s ease, border-radius 0.24s ease';
+    sh.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    sh.style.opacity = '0';
+    sh.style.borderRadius = '20px';
+    if (bd) { bd.style.transition = 'opacity 0.22s ease'; bd.style.opacity = '0'; }
+    if (!document.querySelector('.pmodal.open')) {
+      document.body.style.overflow = '';
+      setStageDepth(false);
+    }
+    modalTimers[modalId] = setTimeout(() => {
+      pm.classList.remove('hero-closing', 'hero-mode');
+      sh.style.transition = ''; sh.style.transform = ''; sh.style.opacity = ''; sh.style.borderRadius = ''; sh.style.transformOrigin = '';
+      if (bd) { bd.style.transition = ''; bd.style.opacity = ''; }
+      if (modalId === 'placeModal') state.activeModalId = null;
+      if (originEl && document.body.contains(originEl)) {
+        originEl.classList.remove('hero-land');
+        void originEl.offsetWidth;
+        originEl.classList.add('hero-land');
+        setTimeout(() => originEl.classList.remove('hero-land'), 380);
+      }
+      modalHeroOrigin[modalId] = null;
+      if (afterCb) afterCb();
+    }, 265);
+    return;
+  }
+
+  if (sh) { sh.style.transition = ''; sh.style.transform = ''; sh.style.opacity = ''; }
+  if (bd) { bd.style.transition = ''; bd.style.opacity = ''; }
+  pm.classList.remove('hero-mode');
   pm.classList.add('closing');
   pm.classList.remove('open');
   const stillOpen = !!document.querySelector('.pmodal.open');
@@ -3509,8 +3777,9 @@ function closeModalEl(modalId, afterCb) {
   modalTimers[modalId] = setTimeout(() => {
     pm.classList.remove('closing');
     if (modalId === 'placeModal') state.activeModalId = null;
+    modalHeroOrigin[modalId] = null;
     if (afterCb) afterCb();
-  }, 210);
+  }, 215);
 }
 
 function closeAllModals(afterCb) {
@@ -3602,7 +3871,7 @@ function bindGalleryDots() {
   }, { passive: true });
 }
 
-function openPlaceModal(id) {
+function openPlaceModal(id, originEl) {
   const r = ITEM_MAP[id];
   if (!r) return;
   const meta = CAT_META[r.category] || { short: '', color: '#111827' };
@@ -3630,7 +3899,7 @@ function openPlaceModal(id) {
     }, 115);
   } else {
     applyContent();
-    openModalEl('placeModal');
+    openModalEl('placeModal', originEl || null);
   }
 }
 
@@ -3699,12 +3968,19 @@ function bindSwipeDismiss(modalId) {
     sheet.style.transform = `translateY(${dy}px)`;
     if (bd) bd.style.opacity = String(Math.max(0.12, 1 - p * 0.88));
     if (stage) {
-      const sc = 0.968 + 0.032 * p;
-      const rad = 16 * (1 - p);
-      const br = 0.92 + 0.08 * p;
+      const sc = 0.966 + 0.034 * p;
+      const rad = 18 * (1 - p);
+      const br = 0.91 + 0.09 * p;
       stage.style.transform = `scale(${sc.toFixed(4)})`;
       stage.style.borderRadius = `${rad.toFixed(1)}px`;
       stage.style.filter = `brightness(${br.toFixed(3)})`;
+    }
+    const bnav = document.querySelector('.bot-nav');
+    if (bnav) {
+      const ty = 20 * (1 - p);
+      const bsc = 0.95 + 0.05 * p;
+      bnav.style.transform = `translateY(${ty.toFixed(1)}px) scale(${bsc.toFixed(3)})`;
+      bnav.style.opacity = String((0.28 + 0.72 * p).toFixed(3));
     }
   }, { passive: false });
 
@@ -3717,8 +3993,10 @@ function bindSwipeDismiss(modalId) {
     pm.classList.remove('dragging');
     if (shell) shell.classList.remove('modal-dragging');
     if (dy > 95 || (dy > 38 && velocity > 0.45)) {
-      closeModalEl(modalId);
+      closeModalEl(modalId, null, { fromSwipe: true });
     } else {
+      const bnav = document.querySelector('.bot-nav');
+      if (bnav) { bnav.style.transform = ''; bnav.style.opacity = ''; }
       pm.classList.add('snapback');
       sheet.style.transform = 'translateY(0)';
       if (bd) bd.style.opacity = '1';
@@ -3859,8 +4137,15 @@ function setFocusedPin(id, opts) {
     });
     if (matchedRow && !o.fromTimeline && !o.silent) {
       const planChecked = document.getElementById('v-plan') && document.getElementById('v-plan').checked;
-      if (planChecked && window.innerWidth > 900) {
-        try { matchedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      if (planChecked) {
+        lockTlScroll(850);
+        if (window.innerWidth > 900) {
+          try { matchedRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        } else {
+          const rect = matchedRow.getBoundingClientRect();
+          const targetTop = Math.max(0, window.scrollY + rect.top - 328);
+          try { window.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (e) {}
+        }
       }
     }
   }
@@ -4623,9 +4908,52 @@ function bindCarouselAutoFly() {
     }, 150);
   }, { passive: true });
 }
+let tlScrollLock = false, tlScrollLockTimer = null, tlScrollRaf = false;
+function lockTlScroll(ms) {
+  tlScrollLock = true;
+  clearTimeout(tlScrollLockTimer);
+  tlScrollLockTimer = setTimeout(() => { tlScrollLock = false; }, ms || 800);
+}
+
+function syncTimelineScrollFocus() {
+  if (tlScrollLock || document.querySelector('.pmodal.open')) return;
+  const planChecked = document.getElementById('v-plan') && document.getElementById('v-plan').checked;
+  if (!planChecked || state.mscope !== 'route' || state.legendCat) return;
+  if (!map || state.bm === 'iframe') return;
+  // Don't hijack scroll-focus while user is near the very top viewing the day summary overview
+  if (window.scrollY < 48) return;
+
+  const pane = document.getElementById('dayPane' + state.dayIdx);
+  if (!pane) return;
+  const rows = Array.from(pane.querySelectorAll('.tl-row'));
+  if (!rows.length) return;
+
+  const focalY = window.innerWidth <= 900 ? 390 : window.innerHeight * 0.36;
+  let bestRow = null, bestDist = Infinity;
+  rows.forEach(row => {
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom < 120 || rect.top > window.innerHeight - 40) return;
+    const mid = rect.top + rect.height * 0.4;
+    const dist = Math.abs(mid - focalY);
+    if (dist < bestDist) { bestDist = dist; bestRow = row; }
+  });
+
+  if (!bestRow) return;
+  const id = bestRow.dataset.stop;
+  if (!id || id === state.focusedId || !ITEM_MAP[id]) return;
+
+  setFocusedPin(id, { fromTimeline: true });
+  const r = ITEM_MAP[id];
+  lockMapProgMove(650);
+  const z = map.getZoom() || 13;
+  if (z < 13) map.flyTo([r.lat, r.lng], 14, { duration: 0.52, easeLinearity: 0.25 });
+  else map.panTo([r.lat, r.lng], { animate: true, duration: 0.45 });
+}
+
 function focusStopFromTimeline(id) {
   const r = ITEM_MAP[id];
   if (!r) return;
+  lockTlScroll(900);
   setFocusedPin(id, { fromTimeline: true });
   if (!map || state.bm === 'iframe') return;
   if (!itemToMarkerKey[id]) {
@@ -4635,12 +4963,9 @@ function focusStopFromTimeline(id) {
   }
   const mKey = itemToMarkerKey[id];
   const mk = markerIdx[mKey];
-  if (window.innerWidth <= 900) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
   lockMapProgMove(850);
-  map.flyTo([r.lat, r.lng], 15, { duration: 0.68, easeLinearity: 0.24 });
-  setTimeout(() => { if (mk) mk.openPopup(); }, 320);
+  map.flyTo([r.lat, r.lng], 15, { duration: 0.65, easeLinearity: 0.24 });
+  setTimeout(() => { if (mk) mk.openPopup(); }, 310);
 }
 
 function locateOnMap(id) {
@@ -4731,6 +5056,20 @@ function refreshUi(animateCards) {
   const openToggleBtn = document.querySelector('[data-toggle="openNow"]');
   if (openToggleBtn) openToggleBtn.textContent = state.timeView === 'now' ? '营业中' : '当日营业';
 
+  // FLIP Step 1 (First): snapshot visible in-viewport cards ONLY on explicit user filter/sort action
+  const flipFirst = new Map();
+  const wantsFlip = !!animateCards && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    && document.getElementById('v-explore') && document.getElementById('v-explore').checked;
+  if (wantsFlip) {
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll('#ecardGrid .ecard:not(.js-hidden)').forEach(c => {
+      const r = c.getBoundingClientRect();
+      if (r.width > 0 && r.bottom > -200 && r.top < vh + 260) {
+        flipFirst.set(c.dataset.id, { left: r.left, top: r.top });
+      }
+    });
+  }
+
   let shown = 0;
   ITEMS.forEach(r => {
     const os = openState(r.hours);
@@ -4799,20 +5138,54 @@ function refreshUi(animateCards) {
     grid.insertBefore(frag, empty);
   }
 
-  if (animateCards) {
-    let visIdx = 0;
-    desired.forEach(c => {
-      c.classList.remove('soft-in');
-      c.style.animationDelay = '';
-      if (!c.classList.contains('js-hidden') && visIdx < 10) {
-        c.style.animationDelay = (visIdx * 16) + 'ms';
-        void c.offsetWidth;
-        c.classList.add('soft-in');
-        const el = c;
-        setTimeout(() => { el.classList.remove('soft-in'); el.style.animationDelay = ''; }, 420);
-        visIdx++;
+  if (wantsFlip) {
+    const vh = window.innerHeight || 800;
+    const toPlay = [];
+    let count = 0;
+    for (let i = 0; i < desired.length && count < 14; i++) {
+      const c = desired[i];
+      if (c.classList.contains('js-hidden')) continue;
+      const last = c.getBoundingClientRect();
+      if (last.width === 0 || last.bottom < -120 || last.top > vh + 200) continue;
+      const prev = flipFirst.get(c.dataset.id);
+      if (prev) {
+        const dx = prev.left - last.left;
+        const dy = prev.top - last.top;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+          c.style.transition = 'none';
+          c.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          toPlay.push({ el: c, type: 'move' });
+          count++;
+        }
+      } else {
+        c.style.transition = 'none';
+        c.style.opacity = '0';
+        c.style.transform = 'translate3d(0, 14px, 0) scale(0.985)';
+        toPlay.push({ el: c, type: 'enter', delay: Math.min(count * 18, 120) });
+        count++;
       }
-    });
+    }
+    if (toPlay.length) {
+      grid.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        toPlay.forEach(item => {
+          const el = item.el;
+          if (item.type === 'move') {
+            el.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+          } else {
+            el.style.transition = `transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) ${item.delay}ms, opacity 0.24s ease ${item.delay}ms`;
+            el.style.opacity = '1';
+            el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          }
+          setTimeout(() => {
+            el.style.transition = '';
+            el.style.transform = '';
+            el.style.opacity = '';
+          }, 440 + (item.delay || 0));
+        });
+      });
+    }
   }
 
   document.getElementById('btnSortNear').classList.toggle('active', state.sortNear && !!state.userPos);
@@ -4901,6 +5274,7 @@ document.querySelectorAll('input[name="day"]').forEach((r, i) => {
     state.legendCat = null;
     state.focusedId = null;
     activeClusterCtx = null;
+    lockTlScroll(850);
     syncAllSliders();
     renderMapLayers(false, false);
   });
@@ -5160,7 +5534,8 @@ document.addEventListener('click', e => {
   if (modTrigger && !e.target.closest('a') && !e.target.closest('[data-action]')) {
     const mid = modTrigger.dataset.modal;
     if (modTrigger.closest('.tl-row')) setFocusedPin(mid, { fromTimeline: true });
-    openPlaceModal(mid);
+    const originCard = modTrigger.closest('.ecard, .acard, .tl-card, .mcard');
+    openPlaceModal(mid, originCard);
     return;
   }
 
@@ -5178,7 +5553,16 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
-window.addEventListener('scroll', syncScrollElevation, { passive: true });
+window.addEventListener('scroll', () => {
+  syncScrollElevation();
+  if (!tlScrollRaf) {
+    tlScrollRaf = true;
+    requestAnimationFrame(() => {
+      tlScrollRaf = false;
+      syncTimelineScrollFocus();
+    });
+  }
+}, { passive: true });
 window.addEventListener('resize', () => {
   if (map) map.invalidateSize(false);
   syncAllSliders();
