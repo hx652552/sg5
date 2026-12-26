@@ -4578,8 +4578,7 @@ const scState = {
 function parseOrderCandidates(r) {
   const raw = (r.highlights || '') + '、' + (r.order34 || '');
   const parts = raw
-    .split(/[、，,；;+。
-]+/)
+    .split(/[、，,；;+。\n]+/)
     .map(s => s.trim().replace(/^(招牌|必点|推荐|3–4\s*人点|每人|1\s*份|2\s*份|先买|想尝鲜|不点蟹稳控预算：|经典)/, '').trim())
     .filter(s => s.length >= 2 && s.length <= 44 && !/^(推荐|建议|可刷卡|人均|适合|注意|如果|相比)/.test(s));
   const seen = new Set();
