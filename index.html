@@ -1170,8 +1170,12 @@ html.no-js #gmapsIframe { display: block; }
 .route-flow-line {
   animation: routeFlow 1.25s linear infinite;
 }
-.leaflet-popup {
-  animation: popZoomIn 0.22s var(--ease-spring) both;
+.leaflet-popup-content-wrapper {
+  transform-origin: bottom center;
+  animation: popZoomIn 0.22s var(--ease-spring);
+}
+.leaflet-popup-tip-container {
+  animation: backdropFadeIn 0.18s ease;
 }
 .mcard.active {
   box-shadow: 0 0 0 2px #111114, var(--shadow-float);
@@ -1603,6 +1607,16 @@ html.no-js #gmapsIframe { display: block; }
   display: inline-flex; align-items: center; gap: 4px;
 }
 .gm-dot { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block; }
+
+
+/* Compact popup fit for 240px mobile itinerary mini-map */
+@media (max-width: 900px) {
+  #v-plan:checked ~ .shell .leaflet-popup-content { margin: 8px !important; width: 214px !important; }
+  #v-plan:checked ~ .shell .pop-img { height: 72px; margin-bottom: 6px; }
+  #v-plan:checked ~ .shell .pop-t { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #v-plan:checked ~ .shell .pop-s { margin: 1px 0 6px; }
+  #v-plan:checked ~ .shell .cluster-pop-list { max-height: 122px; }
+}
 
 </style>
 </head>
@@ -2581,6 +2595,16 @@ function setFocusedPin(id) {
   }
 }
 
+function popupOpts(offsetY) {
+  const isMobFull = window.innerWidth <= 900 && document.getElementById('v-map') && document.getElementById('v-map').checked;
+  return {
+    offset: [0, offsetY || -14],
+    autoPan: true,
+    autoPanPaddingTopLeft: [16, 48],
+    autoPanPaddingBottomRight: [16, isMobFull ? 104 : 20]
+  };
+}
+
 function drawHotelMarker() {
   if (!map) return;
   const h = state.hotel;
@@ -2600,7 +2624,7 @@ function drawHotelMarker() {
       <a class="pop-b blue" href="${escHtml(hotelAppleUrl('r'))}" target="_blank" rel="noopener noreferrer">Apple回 ↗</a>
     </div>`;
   if (!hotelMarker) {
-    hotelMarker = L.marker([h.lat, h.lng], { icon, zIndexOffset: 650 }).bindPopup(pop, { offset: [0, -14] }).addTo(map);
+    hotelMarker = L.marker([h.lat, h.lng], { icon, zIndexOffset: 650 }).bindPopup(pop, popupOpts(-16)).addTo(map);
   } else {
     hotelMarker.setLatLng([h.lat, h.lng]).setIcon(icon).setPopupContent(pop);
   }
@@ -2993,7 +3017,7 @@ function renderMapLayers(keepView, instant) {
     const meta = CAT_META[r.category] || { short: '', color: '#111827', icon: 'pin' };
     const icon = makePinIcon(r, si, meta, d.routeColor);
     const mk = L.marker([r.lat, r.lng], { icon, zIndexOffset: 520 })
-      .bindPopup(buildPopupHtml(r, si, meta), { offset: [0, -14], autoPanPadding: [24, 56] })
+      .bindPopup(buildPopupHtml(r, si, meta), popupOpts(-16))
       .addTo(markerLayer);
     mk._baseZ = 520;
     mk.on('click', () => setFocusedPin(r.id));
@@ -3025,7 +3049,7 @@ function renderMapLayers(keepView, instant) {
       const meta = CAT_META[r.category] || { short: '', color: '#111827', icon: 'pin' };
       const icon = makePinIcon(r, -1, meta, d.routeColor);
       const mk = L.marker([r.lat, r.lng], { icon, zIndexOffset: 100 })
-        .bindPopup(buildPopupHtml(r, -1, meta), { offset: [0, -14], autoPanPadding: [24, 56] })
+        .bindPopup(buildPopupHtml(r, -1, meta), popupOpts(-14))
         .addTo(markerLayer);
       mk._baseZ = 100;
       mk.on('click', () => setFocusedPin(r.id));
@@ -3038,7 +3062,7 @@ function renderMapLayers(keepView, instant) {
       const isFoc = cl.items.some(x => x.id === state.focusedId);
       const icon = makeClusterIcon(title, cl.items, isFoc);
       const mk = L.marker([cl.lat, cl.lng], { icon, zIndexOffset: 240 })
-        .bindPopup(buildClusterPopupHtml(title, cl.items, state.focusedId), { offset: [0, -14], autoPanPadding: [24, 56] })
+        .bindPopup(buildClusterPopupHtml(title, cl.items, state.focusedId), popupOpts(-17))
         .addTo(markerLayer);
       mk._baseZ = 240;
       mk._clusterTitle = title;
