@@ -1984,6 +1984,64 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
   transition: stroke-dashoffset 0.52s var(--ease-spring);
 }
 
+
+/* ================= STEP 1 FIXES: ZERO-JITTER PINS & VIEWPORT CAROUSEL ================= */
+.pin-body, .pin-cluster { animation: none !important; }
+.pin-body.pin-anim, .pin-cluster.pin-anim {
+  animation: pinPopIn 0.3s var(--ease-bounce) both !important;
+}
+
+.map-car-wrap {
+  display: none;
+  position: absolute; left: 0; right: 0; bottom: 10px; z-index: 460;
+  flex-direction: column; align-items: flex-start; gap: 7px;
+  pointer-events: none;
+}
+.map-car-wrap > * { pointer-events: auto; }
+.map-car-wrap .map-carousel {
+  position: static !important; display: flex !important;
+  width: 100%; padding: 0 12px 2px;
+}
+.map-car-pill {
+  margin-left: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(17, 17, 20, 0.84); color: #ffffff;
+  font-size: 11.5px; font-weight: 600;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.2);
+  max-width: calc(100% - 24px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.map-car-pill.is-cluster { background: #1E3A5F; cursor: pointer; }
+.map-car-pill .pill-x {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255,255,255,0.22); font-size: 12px; line-height: 1; margin-left: 2px;
+}
+.mcard-empty {
+  flex: 0 0 calc(100% - 24px); max-width: 340px;
+  background: rgba(255, 255, 255, 0.94); border-radius: 14px; padding: 14px 16px;
+  font-size: 12.5px; color: var(--ink-2); box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.mcard-st { font-weight: 700; }
+.mcard-st.open { color: #15803d; }
+.mcard-st.soon { color: #b45309; }
+.mcard-st.closed { color: #b91c1c; }
+
+#v-map:checked ~ .shell .map-car-wrap { display: flex; }
+@media (max-width: 900px) {
+  #v-map:checked ~ .shell .gps-fab { bottom: 146px; }
+  #v-map:checked ~ .shell .leaflet-bottom.leaflet-right { bottom: 102px; }
+}
+@media (min-width: 901px) {
+  #v-map:checked ~ .shell .map-car-wrap { bottom: 14px; }
+  #v-map:checked ~ .shell .mcard { flex: 0 0 300px; }
+  #v-map:checked ~ .shell .gps-fab { bottom: 146px; }
+  #v-map:checked ~ .shell .leaflet-bottom.leaflet-right { bottom: 102px; }
+}
+
 </style>
 </head>
 <body>
@@ -2139,7 +2197,10 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
                 </div>
               </div>
             </div>
-            <div class="map-carousel" id="mapCarousel"></div>
+            <div class="map-car-wrap js-only" id="mapCarWrap">
+              <div class="map-car-pill" id="mapCarPill">当日路线</div>
+              <div class="map-carousel" id="mapCarousel"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -3070,6 +3131,9 @@ let map = null, activeTileLayer = null, markerLayer = null, routeLayer = null;
 let userMarker = null, userCircle = null, hotelMarker = null;
 let markerIdx = {}, itemToMarkerKey = {}, tileLoaded = false, tileErrors = 0, loadWatch = null, leafletLoading = false;
 let carouselProgLock = false, carouselLockTimer = null, carouselScrollTimer = null;
+let mapProgMoveLock = false, mapProgTimer = null, vpSyncTimer = null;
+let lastGpsUiPos = null, lastHotelDistPos = null;
+let currentMapItems = [], activeClusterCtx = null;
 
 const MALL_PATTERNS = [
   ['Bugis Junction', '武吉士白沙浮'],
@@ -3183,7 +3247,11 @@ function drawHotelMarker() {
   if (!hotelMarker) {
     hotelMarker = L.marker([h.lat, h.lng], { icon, zIndexOffset: 650 }).bindPopup(pop, popupOpts(-16)).addTo(map);
   } else {
-    hotelMarker.setLatLng([h.lat, h.lng]).setIcon(icon).setPopupContent(pop);
+    const ll = hotelMarker.getLatLng();
+    if (Math.abs(ll.lat - h.lat) > 1e-6 || Math.abs(ll.lng - h.lng) > 1e-6) {
+      hotelMarker.setLatLng([h.lat, h.lng]);
+    }
+    hotelMarker.setPopupContent(pop);
   }
 }
 
@@ -3212,21 +3280,52 @@ function drawUserMarker() {
   }
 }
 
+function updateDistancesSilent() {
+  if (!state.userPos) return;
+  const { lat, lng } = state.userPos;
+  ITEMS.forEach(r => {
+    const txt = fmtDist(distMeters(lat, lng, r.lat, r.lng));
+    document.querySelectorAll(`[data-dist-card="${r.id}"]`).forEach(el => {
+      if (el.textContent !== txt) el.textContent = txt;
+      if (el.style.display === 'none') el.style.display = 'inline-block';
+    });
+  });
+}
+
+function lockMapProgMove(ms) {
+  mapProgMoveLock = true;
+  clearTimeout(mapProgTimer);
+  mapProgTimer = setTimeout(() => { mapProgMoveLock = false; }, ms || 850);
+}
+
 function onGpsSuccess(pos, shouldCenter) {
   const c = pos.coords;
+  const prev = state.userPos;
   state.userPos = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 30 };
   const fab = document.getElementById('btnGpsFab');
   if (fab) fab.classList.add('tracking');
+
+  // Always smoothly update the blue GPS dot without rebuilding any place pins!
   drawUserMarker();
-  drawHotelMarker();
-  refreshUi(false);
-  buildCarousel(DAYS[state.dayIdx]);
-  if (map) renderMapLayers(true, true);
+
+  // Only refresh hotel popup text & card distances when first fix or moved >= 30m
+  const movedFromUi = !lastGpsUiPos || distMeters(lastGpsUiPos.lat, lastGpsUiPos.lng, c.latitude, c.longitude) >= 30;
+  if (!prev || movedFromUi || shouldCenter) {
+    lastGpsUiPos = { lat: c.latitude, lng: c.longitude };
+    drawHotelMarker();
+    if (state.sortNear) {
+      refreshUi(false);
+    } else {
+      updateDistancesSilent();
+    }
+    if (!prev) syncCarousel();
+  }
+
   if (shouldCenter || state.gpsPendingCenter) {
     state.gpsPendingCenter = false;
     if (map && state.bm !== 'iframe') {
-      map.invalidateSize();
-      map.flyTo([c.latitude, c.longitude], Math.max(map.getZoom() || 13, 15), { duration: 0.8, easeLinearity: 0.25 });
+      map.invalidateSize(false);
+      map.flyTo([c.latitude, c.longitude], Math.max(map.getZoom() || 13, 15), { duration: 0.78, easeLinearity: 0.25 });
       mapChip(`已定位 · 精度约 ±${Math.round(c.accuracy || 20)}m`);
     } else {
       showToast(`已定位 · 精度约 ±${Math.round(c.accuracy || 20)}m`);
@@ -3389,7 +3488,25 @@ function bootMap() {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     routeLayer = L.layerGroup().addTo(map);
     markerLayer = L.layerGroup().addTo(map);
-    map.on('zoomend', syncMapLabelVisibility);
+    map.on('dragstart', () => {
+      mapProgMoveLock = false;
+      clearTimeout(mapProgTimer);
+      if (activeClusterCtx) activeClusterCtx = null;
+    });
+    map.on('zoomend', () => {
+      syncMapLabelVisibility();
+      if (!mapProgMoveLock && (state.mscope !== 'route' || state.legendCat)) {
+        clearTimeout(vpSyncTimer);
+        vpSyncTimer = setTimeout(() => syncCarousel(), 120);
+      }
+    });
+    map.on('moveend', () => {
+      if (mapProgMoveLock) return;
+      if (state.mscope !== 'route' || state.legendCat) {
+        clearTimeout(vpSyncTimer);
+        vpSyncTimer = setTimeout(() => syncCarousel(), 110);
+      }
+    });
     map.on('popupclose', () => setFocusedPin(null, { silent: true }));
     setBasemap('google', false);
     drawHotelMarker();
@@ -3483,13 +3600,14 @@ function makePinIcon(r, si, meta, routeColor, animateStagger) {
   const clBody = isClosed ? ' is-closed' : '';
   const clAnchor = isClosed ? ' is-closed-anchor' : '';
   const focusCls = state.focusedId === r.id ? ' pin-focused' : '';
+  const animCls = animateStagger ? ' pin-anim' : '';
   if (si >= 0) {
-    const delayStyle = animateStagger ? `animation-delay:${si * 65}ms;` : '';
+    const delayStyle = animateStagger ? `animation-delay:${si * 55}ms;` : '';
     return L.divIcon({
       className: '',
       html: `<div class="pin-anchor is-stop-anchor${focusCls}${clAnchor}" style="--pin-c:${routeColor}">
         <span class="pin-ring"></span>
-        <div class="pin-body is-stop${chkCls}${clBody}" style="background:${routeColor};${delayStyle}">${si + 1}</div>
+        <div class="pin-body is-stop${chkCls}${clBody}${animCls}" style="background:${routeColor};${delayStyle}">${si + 1}</div>
         <span class="pin-lbl"><i class="pin-lbl-dot" style="background:${meta.color}"></i>${si + 1}. ${escHtml(lbl)}</span>
       </div>`,
       iconSize: [0, 0], iconAnchor: [0, 0]
@@ -3499,22 +3617,23 @@ function makePinIcon(r, si, meta, routeColor, animateStagger) {
     className: '',
     html: `<div class="pin-anchor${focusCls}${clAnchor}" style="--pin-c:${meta.color}">
       <span class="pin-ring"></span>
-      <div class="pin-body is-ico${chkCls}${clBody}" style="background:${meta.color}">${catSvg(meta.icon)}</div>
+      <div class="pin-body is-ico${chkCls}${clBody}${animCls}" style="background:${meta.color}">${catSvg(meta.icon)}</div>
       <span class="pin-lbl"><i class="pin-lbl-dot" style="background:${meta.color}"></i>${escHtml(lbl)}</span>
     </div>`,
     iconSize: [0, 0], iconAnchor: [0, 0]
   });
 }
 
-function makeClusterIcon(title, list, isFocused) {
+function makeClusterIcon(title, list, isFocused, animatePin) {
   const uniqColors = [...new Set(list.map(r => (CAT_META[r.category] || { color: '#111827' }).color))].slice(0, 3);
   const dots = uniqColors.map(c => `<i style="background:${c}"></i>`).join('');
   const focusCls = isFocused ? ' pin-focused' : '';
+  const animCls = animatePin ? ' pin-anim' : '';
   return L.divIcon({
     className: '',
     html: `<div class="pin-anchor is-cluster-anchor${focusCls}" style="--pin-c:#111114">
       <span class="pin-ring"></span>
-      <div class="pin-cluster"><span class="pin-cluster-dots">${dots}</span><span>${list.length}</span></div>
+      <div class="pin-cluster${animCls}"><span class="pin-cluster-dots">${dots}</span><span>${list.length}</span></div>
       <span class="pin-lbl">${escHtml(title)} · ${list.length}家</span>
     </div>`,
     iconSize: [0, 0], iconAnchor: [0, 0]
@@ -3545,7 +3664,6 @@ function animateRouteGrowth(poly) {
 
 function renderMapLayers(keepView, instant) {
   const d = DAYS[state.dayIdx];
-  buildCarousel(d);
   document.getElementById('msOpenGmaps').href = d.gmapsRouteUrl;
   const openBtn = document.getElementById('btnMapOpen');
   if (openBtn) openBtn.classList.toggle('active', state.mapOpenOnly);
@@ -3553,7 +3671,10 @@ function renderMapLayers(keepView, instant) {
   if (state.bm === 'iframe') {
     document.getElementById('gmapsIframe').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(d.embedQuery) + '&hl=zh-CN&z=14&output=embed';
   }
-  if (!map || !routeLayer || !markerLayer) return;
+  if (!map || !routeLayer || !markerLayer) {
+    syncCarousel();
+    return;
+  }
   routeLayer.clearLayers(); markerLayer.clearLayers(); markerIdx = {}; itemToMarkerKey = {};
   const routeIds = new Set(d.stops.map(s => s.id));
   const pts = d.stops.map(s => [ITEM_MAP[s.id].lat, ITEM_MAP[s.id].lng]);
@@ -3584,6 +3705,7 @@ function renderMapLayers(keepView, instant) {
   renderLegend(scopeItems);
 
   const visibleItems = state.legendCat ? scopeItems.filter(r => r.category === state.legendCat) : scopeItems;
+  currentMapItems = visibleItems;
 
   const stopsToDraw = [];
   const othersToCluster = [];
@@ -3603,7 +3725,10 @@ function renderMapLayers(keepView, instant) {
       .bindPopup(buildPopupHtml(r, si, meta), popupOpts(-16))
       .addTo(markerLayer);
     mk._baseZ = 520;
-    mk.on('click', () => setFocusedPin(r.id));
+    mk.on('click', () => {
+      activeClusterCtx = null;
+      setFocusedPin(r.id);
+    });
     markerIdx[r.id] = mk;
     itemToMarkerKey[r.id] = r.id;
     bounds.push([r.lat, r.lng]);
@@ -3634,7 +3759,10 @@ function renderMapLayers(keepView, instant) {
         .bindPopup(buildPopupHtml(r, -1, meta), popupOpts(-14))
         .addTo(markerLayer);
       mk._baseZ = 100;
-      mk.on('click', () => setFocusedPin(r.id));
+      mk.on('click', () => {
+        activeClusterCtx = null;
+        setFocusedPin(r.id);
+      });
       markerIdx[r.id] = mk;
       itemToMarkerKey[r.id] = r.id;
       bounds.push([r.lat, r.lng]);
@@ -3642,14 +3770,18 @@ function renderMapLayers(keepView, instant) {
       const cKey = 'cl-' + ci;
       const title = inferClusterTitle(cl.items);
       const isFoc = cl.items.some(x => x.id === state.focusedId);
-      const icon = makeClusterIcon(title, cl.items, isFoc);
+      const icon = makeClusterIcon(title, cl.items, isFoc, false);
       const mk = L.marker([cl.lat, cl.lng], { icon, zIndexOffset: 240 })
         .bindPopup(buildClusterPopupHtml(title, cl.items, state.focusedId), popupOpts(-17))
         .addTo(markerLayer);
       mk._baseZ = 240;
       mk._clusterTitle = title;
       mk._clusterItems = cl.items;
-      mk.on('click', () => setFocusedPin(cl.items[0].id));
+      mk.on('click', () => {
+        activeClusterCtx = { title, items: cl.items };
+        syncCarousel();
+        setFocusedPin(cl.items[0].id, { fromCarousel: true });
+      });
       markerIdx[cKey] = mk;
       cl.items.forEach(x => { itemToMarkerKey[x.id] = cKey; });
       bounds.push([cl.lat, cl.lng]);
@@ -3657,14 +3789,19 @@ function renderMapLayers(keepView, instant) {
   });
 
   if (!keepView && bounds.length) {
+    lockMapProgMove(780);
     if (bounds.length >= 2) {
       if (instant) map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
-      else map.flyToBounds(bounds, { padding: [46, 46], maxZoom: 15, duration: 0.68, easeLinearity: 0.25 });
+      else map.flyToBounds(bounds, { padding: [46, 46], maxZoom: 15, duration: 0.65, easeLinearity: 0.25 });
     } else {
       if (instant) map.setView(bounds[0], 15);
-      else map.flyTo(bounds[0], 15, { duration: 0.68, easeLinearity: 0.25 });
+      else map.flyTo(bounds[0], 15, { duration: 0.65, easeLinearity: 0.25 });
     }
+    setTimeout(() => syncCarousel(), instant ? 60 : 420);
+  } else {
+    syncCarousel();
   }
+
   if (mainRouteLine && staggerStops) {
     setTimeout(() => animateRouteGrowth(mainRouteLine), 160);
   }
@@ -3673,27 +3810,113 @@ function renderMapLayers(keepView, instant) {
   if (state.userPos) drawUserMarker();
 }
 
-function buildCarousel(d) {
-  const box = document.getElementById('mapCarousel');
-  if (!box) return;
-  box.innerHTML = d.stops.map((s, i) => {
-    const r = ITEM_MAP[s.id], im = r.images[0];
-    const dStr = state.userPos ? ` · ${fmtDist(distMeters(state.userPos.lat, state.userPos.lng, r.lat, r.lng))}` : '';
-    const actCls = state.focusedId === r.id ? ' active' : '';
-    return `<div class="mcard${actCls}" data-focus="${r.id}">
-      <img src="${im ? im.thumb : ''}" referrerpolicy="no-referrer" alt="">
-      <div class="mcard-info">
-        <div class="mcard-t">${i+1}. ${escHtml(s.title)}</div>
-        <div class="mcard-s">${escHtml(s.time)} · ${escHtml(r.area)}${dStr}</div>
-        <div class="mcard-acts">
-          <button type="button" class="mcard-a dark" style="border:none;background:none;padding:0;" data-modal="${r.id}">详情</button>
-          <a class="mcard-a" href="${escHtml(gmapsDirUrl(r, 'transit'))}" target="_blank" rel="noopener noreferrer">Google ↗</a>
-          <a class="mcard-a" href="${escHtml(appleDirUrl(r, 'r'))}" target="_blank" rel="noopener noreferrer">Apple ↗</a>
-        </div>
+function renderMCard(r, opts) {
+  const o = opts || {};
+  const im = r.images[0];
+  const os = openState(r.hours);
+  const meta = CAT_META[r.category] || { short: '' };
+  const dStr = state.userPos ? ` · ${fmtDist(distMeters(state.userPos.lat, state.userPos.lng, r.lat, r.lng))}` : '';
+  const actCls = state.focusedId === r.id ? ' active' : '';
+  const titleTxt = o.stopIdx != null ? `${o.stopIdx + 1}. ${o.stopTitle}` : (r.mapLabel || r.nameZh);
+  const subHtml = o.stopTime
+    ? `${escHtml(o.stopTime)} · ${escHtml(r.area)}${dStr}`
+    : `<span class="mcard-st ${os.s}">${escHtml(os.t)}</span> · ${escHtml(meta.short)} · ${escHtml(r.area.split(' · ')[0])}${dStr}`;
+  return `<div class="mcard${actCls}" data-focus="${escHtml(r.id)}">
+    <img src="${im ? im.thumb : ''}" referrerpolicy="no-referrer" alt="">
+    <div class="mcard-info">
+      <div class="mcard-t">${escHtml(titleTxt)}</div>
+      <div class="mcard-s">${subHtml}</div>
+      <div class="mcard-acts">
+        <button type="button" class="mcard-a dark" style="border:none;background:none;padding:0;" data-modal="${escHtml(r.id)}">详情</button>
+        <a class="mcard-a" href="${escHtml(gmapsDirUrl(r, 'transit'))}" target="_blank" rel="noopener noreferrer">Google ↗</a>
+        <a class="mcard-a" href="${escHtml(appleDirUrl(r, 'r'))}" target="_blank" rel="noopener noreferrer">Apple ↗</a>
       </div>
-    </div>`;
-  }).join('');
+    </div>
+  </div>`;
 }
+
+function syncCarousel() {
+  const box = document.getElementById('mapCarousel');
+  const pill = document.getElementById('mapCarPill');
+  if (!box) return;
+  const d = DAYS[state.dayIdx];
+
+  // Mode C: User tapped a same-mall / proximity cluster -> show all stores inside that mall!
+  if (activeClusterCtx && activeClusterCtx.items && activeClusterCtx.items.length) {
+    if (pill) {
+      pill.classList.add('is-cluster');
+      pill.dataset.action = 'exit-cluster-car';
+      pill.innerHTML = `${escHtml(activeClusterCtx.title)} · 共 ${activeClusterCtx.items.length} 处收录 <span class="pill-x" aria-label="返回视野列表">&times;</span>`;
+    }
+    carouselProgLock = true;
+    clearTimeout(carouselLockTimer);
+    box.innerHTML = activeClusterCtx.items.map(r => renderMCard(r)).join('');
+    box.scrollLeft = 0;
+    carouselLockTimer = setTimeout(() => { carouselProgLock = false; }, 220);
+    return;
+  }
+
+  if (pill) {
+    pill.classList.remove('is-cluster');
+    delete pill.dataset.action;
+  }
+
+  // Mode A: Viewing "当日" route (without a single legend category override) -> show day's stops in order
+  if (state.mscope === 'route' && !state.legendCat) {
+    if (pill) pill.textContent = `${d.tab} 当日路线 · ${d.stops.length} 站 · 左右滑巡航`;
+    carouselProgLock = true;
+    clearTimeout(carouselLockTimer);
+    box.innerHTML = d.stops.map((s, i) => {
+      const r = ITEM_MAP[s.id];
+      return r ? renderMCard(r, { stopIdx: i, stopTitle: s.title, stopTime: s.time }) : '';
+    }).join('');
+    carouselLockTimer = setTimeout(() => { carouselProgLock = false; }, 220);
+    return;
+  }
+
+  // Mode B: Viewing 全岛 / 景点 / 美食 / 饮品 / 伴手礼 / 图例筛选 -> real-time items inside current map viewport!
+  const scopeNames = { all: '全岛', spot: '景点', food: '美食', drink: '饮品', souvenir: '伴手礼', route: '当日' };
+  const labelPrefix = state.legendCat && CAT_META[state.legendCat]
+    ? CAT_META[state.legendCat].short
+    : (scopeNames[state.mscope] || '当前区域');
+
+  let pool = currentMapItems.length ? currentMapItems : ITEMS;
+  let inView = pool;
+  let refLat = 1.292, refLng = 103.854;
+  if (map && state.bm !== 'iframe') {
+    const b = map.getBounds();
+    const ctr = map.getCenter();
+    refLat = ctr.lat; refLng = ctr.lng;
+    if (b && b.isValid()) {
+      const padded = b.pad(0.05);
+      inView = pool.filter(r => padded.contains([r.lat, r.lng]));
+    }
+  }
+
+  const sorted = inView.slice().sort((a, b) =>
+    distMeters(refLat, refLng, a.lat, a.lng) - distMeters(refLat, refLng, b.lat, b.lng)
+  );
+  const totalInView = sorted.length;
+  const displayList = sorted.slice(0, 24);
+
+  if (pill) {
+    if (totalInView === 0) pill.textContent = `当前视野暂无${labelPrefix} · 拖动或缩小地图`;
+    else if (totalInView > 24) pill.textContent = `当前视野 ${totalInView} 处${labelPrefix}（近中心 24 处）· 左右滑浏览`;
+    else pill.textContent = `当前视野 ${totalInView} 处${labelPrefix} · 左右滑浏览`;
+  }
+
+  carouselProgLock = true;
+  clearTimeout(carouselLockTimer);
+  if (!displayList.length) {
+    box.innerHTML = `<div class="mcard-empty">当前地图视野内暂无符合「${escHtml(labelPrefix)}」的地点，拖动或双指缩小地图即可自动更新附近列表。</div>`;
+  } else {
+    box.innerHTML = displayList.map(r => renderMCard(r)).join('');
+  }
+  box.scrollLeft = 0;
+  carouselLockTimer = setTimeout(() => { carouselProgLock = false; }, 240);
+}
+
+function buildCarousel() { syncCarousel(); }
 
 function bindCarouselAutoFly() {
   const car = document.getElementById('mapCarousel');
@@ -3717,12 +3940,12 @@ function bindCarouselAutoFly() {
       if (id && id !== state.focusedId && ITEM_MAP[id]) {
         const r = ITEM_MAP[id];
         setFocusedPin(id, { fromCarousel: true });
-        map.flyTo([r.lat, r.lng], Math.max(map.getZoom() || 13, 15), { duration: 0.62, easeLinearity: 0.25 });
+        lockMapProgMove(850);
+        map.flyTo([r.lat, r.lng], Math.max(map.getZoom() || 13, 15), { duration: 0.58, easeLinearity: 0.25 });
       }
-    }, 140);
+    }, 150);
   }, { passive: true });
 }
-
 function focusStopFromTimeline(id) {
   const r = ITEM_MAP[id];
   if (!r) return;
@@ -3738,6 +3961,7 @@ function focusStopFromTimeline(id) {
   if (window.innerWidth <= 900) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  lockMapProgMove(850);
   map.flyTo([r.lat, r.lng], 15, { duration: 0.68, easeLinearity: 0.24 });
   setTimeout(() => { if (mk) mk.openPopup(); }, 320);
 }
@@ -3766,6 +3990,7 @@ function locateOnMap(id) {
     if (mk && mk._clusterItems) {
       mk.setPopupContent(buildClusterPopupHtml(mk._clusterTitle, mk._clusterItems, id));
     }
+    lockMapProgMove(900);
     map.flyTo([r.lat, r.lng], 16, { duration: 0.72, easeLinearity: 0.22 });
     setTimeout(() => { if (mk) mk.openPopup(); }, 340);
   }, 140);
@@ -3801,8 +4026,13 @@ function resetFilters() {
 
 function refreshUi(animateCards) {
   const n = sgNow();
-  document.getElementById('sgClock').textContent = state.timeView === 'now' ? `新加坡 ${n.label}` : `预览 ${TV_LABELS[state.timeView]}`;
-  document.getElementById('progressTxt').textContent = `已打卡 ${state.checked.size}/${ITEMS.length}`;
+  const clockTxt = state.timeView === 'now' ? `新加坡 ${n.label}` : `预览 ${TV_LABELS[state.timeView]}`;
+  const clockEl = document.getElementById('sgClock');
+  if (clockEl && clockEl.textContent !== clockTxt) clockEl.textContent = clockTxt;
+
+  const progTxt = `已打卡 ${state.checked.size}/${ITEMS.length}`;
+  const progEl = document.getElementById('progressTxt');
+  if (progEl && progEl.textContent !== progTxt) progEl.textContent = progTxt;
   const chkFill = document.getElementById('chkProgFill');
   if (chkFill) chkFill.style.width = Math.round((state.checked.size / ITEMS.length) * 100) + '%';
 
@@ -3828,22 +4058,40 @@ function refreshUi(animateCards) {
   ITEMS.forEach(r => {
     const os = openState(r.hours);
     const dm = state.userPos ? distMeters(state.userPos.lat, state.userPos.lng, r.lat, r.lng) : null;
+    const dTxt = dm !== null ? fmtDist(dm) : '';
 
     document.querySelectorAll(`[data-dist-card="${r.id}"]`).forEach(el => {
-      if (dm !== null) { el.textContent = fmtDist(dm); el.style.display = 'inline-block'; }
-      else { el.style.display = 'none'; }
+      if (dm !== null) {
+        if (el.textContent !== dTxt) el.textContent = dTxt;
+        if (el.style.display === 'none') el.style.display = 'inline-block';
+      } else if (el.style.display !== 'none') {
+        el.style.display = 'none';
+      }
     });
 
     const card = document.getElementById('card-' + r.id); if (!card) return;
+    const stKey = os.s + ':' + os.t;
     const pill = card.querySelector('.status-pill');
-    if (pill) { pill.className = `glass-pill status-pill ${os.s}`; pill.innerHTML = `<i class="sdot"></i>${os.t}`; }
+    if (pill && pill.dataset.stKey !== stKey) {
+      pill.dataset.stKey = stKey;
+      pill.className = `glass-pill status-pill ${os.s}`;
+      pill.innerHTML = `<i class="sdot"></i>${os.t}`;
+    }
     const sti = card.querySelector('[data-sti]');
-    if (sti) { sti.className = `st-chip ${os.s}`; sti.innerHTML = `<i class="sdot"></i>${os.t}`; }
+    if (sti && sti.dataset.stKey !== stKey) {
+      sti.dataset.stKey = stKey;
+      sti.className = `st-chip ${os.s}`;
+      sti.innerHTML = `<i class="sdot"></i>${os.t}`;
+    }
 
     const chk = state.checked.has(r.id);
-    card.classList.toggle('checked', chk);
+    if (card.classList.contains('checked') !== chk) card.classList.toggle('checked', chk);
     const fab = card.querySelector('.check-fab');
-    if (fab) { fab.classList.toggle('checked', chk); fab.textContent = chk ? '✓' : '○'; }
+    if (fab) {
+      if (fab.classList.contains('checked') !== chk) fab.classList.toggle('checked', chk);
+      const wantTxt = chk ? '✓' : '○';
+      if (fab.textContent !== wantTxt) fab.textContent = wantTxt;
+    }
 
     let ok = true;
     if (g !== 'all' && r.group !== g) ok = false;
@@ -3853,32 +4101,44 @@ function refreshUi(animateCards) {
     if (ok && state.openNow && os.s === 'closed') ok = false;
     if (ok && state.unchecked && chk) ok = false;
     if (ok && q) ok = `${r.brand || ''} ${r.nameZh} ${r.nameEn} ${r.area} ${r.why} ${r.highlights} ${r.order34} ${r.badge} ${r.paymentLabel} ${r.categoryLabel}`.toLowerCase().includes(q);
-    card.classList.toggle('js-hidden', !ok);
+    if (card.classList.contains('js-hidden') !== !ok) card.classList.toggle('js-hidden', !ok);
     if (ok) shown++;
   });
 
+  // CRITICAL FIX: Only touch DOM order when the sorted sequence ACTUALLY changed!
   const grid = document.getElementById('ecardGrid');
   const empty = document.getElementById('cardsEmpty');
-  const cards = Array.from(grid.querySelectorAll('.ecard'));
+  const curCards = Array.from(grid.querySelectorAll('.ecard'));
+  const desired = curCards.slice();
   if (state.sortNear && state.userPos) {
-    cards.sort((a, b) => {
+    desired.sort((a, b) => {
       const ra = ITEM_MAP[a.dataset.id], rb = ITEM_MAP[b.dataset.id];
       return distMeters(state.userPos.lat, state.userPos.lng, ra.lat, ra.lng) - distMeters(state.userPos.lat, state.userPos.lng, rb.lat, rb.lng);
     });
   } else {
-    cards.sort((a, b) => ORIG_ORDER[a.dataset.id] - ORIG_ORDER[b.dataset.id]);
+    desired.sort((a, b) => ORIG_ORDER[a.dataset.id] - ORIG_ORDER[b.dataset.id]);
   }
-  cards.forEach(c => grid.insertBefore(c, empty));
+  let orderChanged = false;
+  for (let i = 0; i < curCards.length; i++) {
+    if (curCards[i] !== desired[i]) { orderChanged = true; break; }
+  }
+  if (orderChanged) {
+    const frag = document.createDocumentFragment();
+    desired.forEach(c => frag.appendChild(c));
+    grid.insertBefore(frag, empty);
+  }
 
   if (animateCards) {
     let visIdx = 0;
-    cards.forEach(c => {
+    desired.forEach(c => {
       c.classList.remove('soft-in');
       c.style.animationDelay = '';
-      if (!c.classList.contains('js-hidden') && visIdx < 12) {
-        c.style.animationDelay = (visIdx * 18) + 'ms';
+      if (!c.classList.contains('js-hidden') && visIdx < 10) {
+        c.style.animationDelay = (visIdx * 16) + 'ms';
         void c.offsetWidth;
         c.classList.add('soft-in');
+        const el = c;
+        setTimeout(() => { el.classList.remove('soft-in'); el.style.animationDelay = ''; }, 420);
         visIdx++;
       }
     });
@@ -3887,11 +4147,12 @@ function refreshUi(animateCards) {
   document.getElementById('btnSortNear').classList.toggle('active', state.sortNear && !!state.userPos);
   empty.style.display = shown === 0 ? 'block' : 'none';
   const tvNote = state.timeView !== 'now' ? ` · 按 ${TV_LABELS[state.timeView]} 营业状态` : '';
-  document.getElementById('resultCount').textContent = (state.sortNear && state.userPos)
+  const rcTxt = (state.sortNear && state.userPos)
     ? `显示 ${shown} / ${ITEMS.length} · 按距你最近${tvNote}`
     : `显示 ${shown} / ${ITEMS.length}${tvNote || ' · 点卡片看详情'}`;
+  const rcEl = document.getElementById('resultCount');
+  if (rcEl && rcEl.textContent !== rcTxt) rcEl.textContent = rcTxt;
 }
-
 async function copyNote(text) {
   let ok = false;
   if (navigator.clipboard && window.isSecureContext) { try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {} }
@@ -3938,6 +4199,7 @@ document.querySelectorAll('input[name="day"]').forEach((r, i) => {
     state.dayIdx = i;
     state.legendCat = null;
     state.focusedId = null;
+    activeClusterCtx = null;
     syncAllSliders();
     renderMapLayers(false, false);
   });
@@ -3957,6 +4219,7 @@ document.getElementById('mscopeGrp').addEventListener('click', e => {
   state.mscope = b.dataset.ms;
   state.legendCat = null;
   state.focusedId = null;
+  activeClusterCtx = null;
   document.querySelectorAll('#mscopeGrp [data-ms]').forEach(x => x.classList.toggle('active', x === b));
   renderMapLayers(false, false);
 });
@@ -3993,6 +4256,7 @@ document.getElementById('legendGrid').addEventListener('click', e => {
   const btn = e.target.closest('[data-leg-cat]'); if (!btn) return;
   const cat = btn.dataset.legCat;
   state.legendCat = state.legendCat === cat ? null : cat;
+  activeClusterCtx = null;
   state.legendOpen = false;
   document.getElementById('btnLegendToggle').classList.remove('open');
   document.getElementById('legendPanel').classList.remove('open');
@@ -4111,6 +4375,7 @@ document.addEventListener('click', e => {
   if (act) {
     const a = act.dataset.action, id = act.dataset.id;
     if (a === 'download-kml') { downloadKml(); return; }
+    if (a === 'exit-cluster-car') { activeClusterCtx = null; if (map) map.closePopup(); syncCarousel(); return; }
     if (a === 'open-souvenir') { renderSouvenirModal(false); openModalEl('souvenirModal'); return; }
     if (a === 'open-hotel') { renderHotelModal(); openModalEl('hotelModal'); return; }
     if (a === 'locate-hotel') {
@@ -4174,6 +4439,7 @@ document.addEventListener('click', e => {
     const mKey = itemToMarkerKey[id] || id;
     if (map && markerIdx[mKey]) {
       setFocusedPin(id, { fromCarousel: true });
+      lockMapProgMove(850);
       map.flyTo([ITEM_MAP[id].lat, ITEM_MAP[id].lng], 16, { duration: 0.68, easeLinearity: 0.25 });
       setTimeout(() => { if (markerIdx[mKey]) markerIdx[mKey].openPopup(); }, 300);
     }
