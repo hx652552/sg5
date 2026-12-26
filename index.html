@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>新加坡 · 吃玩路线志</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 
 :root {
@@ -866,8 +867,8 @@ html.no-js #gmapsIframe { display: block; }
 }
 
 @keyframes viewEnter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes paneEnter {
   from { opacity: 0; transform: translateY(8px); }
@@ -928,7 +929,7 @@ html.no-js #gmapsIframe { display: block; }
 #v-map:checked ~ .shell #viewPlan,
 #v-explore:checked ~ .shell #viewExplore,
 #v-atlas:checked ~ .shell #viewAtlas {
-  animation: viewEnter 0.28s var(--ease-spring) both;
+  animation: viewEnter 0.22s ease;
 }
 
 #d-0:checked ~ .shell #dayPane0,
@@ -936,7 +937,7 @@ html.no-js #gmapsIframe { display: block; }
 #d-2:checked ~ .shell #dayPane2,
 #d-3:checked ~ .shell #dayPane3,
 #d-4:checked ~ .shell #dayPane4 {
-  animation: paneEnter 0.28s var(--ease-spring) both;
+  animation: paneEnter 0.24s var(--ease-spring);
 }
 .day-pane .tl-row {
   animation: tlRowIn 0.34s var(--ease-spring) both;
@@ -1562,6 +1563,47 @@ html.no-js #gmapsIframe { display: block; }
 .souv-eb-txt { font-size: 12.5px; color: #581c87; line-height: 1.4; }
 .souv-eb-txt b { color: #3b0764; }
 
+
+/* ================= MAP VISIBILITY & LEAFLET CORE FALLBACK ================= */
+.leaflet-container { position: relative; overflow: hidden; outline: 0; }
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow,
+.leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas,
+.leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer {
+  position: absolute; left: 0; top: 0;
+}
+.leaflet-tile { filter: inherit; visibility: hidden; }
+.leaflet-tile-loaded { visibility: inherit; }
+.leaflet-marker-icon, .leaflet-marker-shadow { display: block; }
+.leaflet-map-pane svg { z-index: 200; }
+.leaflet-tile-pane { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane { z-index: 500; }
+.leaflet-marker-pane { z-index: 600; }
+.leaflet-tooltip-pane { z-index: 650; }
+.leaflet-popup-pane { z-index: 700; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; }
+.leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-bottom { bottom: 0; }
+.leaflet-right { right: 0; }
+
+@media (max-width: 900px) {
+  #v-map:checked ~ .shell #viewPlan { animation: none !important; transform: none !important; }
+  #v-map:checked ~ .shell .map-stage {
+    position: fixed; top: 54px; left: 0; right: 0;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    height: calc(100vh - 54px - 68px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 54px - 68px - env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  #v-map:checked ~ .shell .map-box { flex: 1 1 0%; height: auto; min-height: 260px; }
+}
+.mp-btn.gm-badge {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.gm-dot { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block; }
+
 </style>
 </head>
 <body>
@@ -1649,10 +1691,7 @@ html.no-js #gmapsIframe { display: block; }
       <div class="map-stage">
         <div class="map-ctrl-bar js-only">
           <div class="map-pill-grp" id="basemapGrp">
-            <button type="button" class="mp-btn active" data-bm="google">Google</button>
-            <button type="button" class="mp-btn" data-bm="voyager">街图</button>
-            <button type="button" class="mp-btn" data-bm="carto">浅白</button>
-            <button type="button" class="mp-btn" data-bm="iframe">嵌框</button>
+            <button type="button" class="mp-btn active gm-badge" data-bm="google" title="点击刷新 Google 地图"><i class="gm-dot"></i>Google</button>
           </div>
           <div class="map-pill-grp" id="mscopeGrp">
             <button type="button" class="mp-btn active" data-ms="route">当日</button>
@@ -1697,7 +1736,7 @@ html.no-js #gmapsIframe { display: block; }
               <h3 id="msTitle">正在加载在线地图…</h3>
               <p id="msDesc">若在微信内置预览里受限，点右上角改用 Safari / Chrome 打开 GitHub Pages 链接，以正常使用定位与底图。</p>
               <div class="ms-btns">
-                <button type="button" class="btn-solid" id="msRetryCarto">切到清爽街图</button>
+                <button type="button" class="btn-solid" id="msRetryCarto">重新加载地图</button>
                 <button type="button" class="btn-outline" id="msUseIframe">Google 嵌框</button>
                 <a class="btn-outline" id="msOpenGmaps" href="https://www.google.com/maps/search/?api=1&amp;query=Singapore" target="_blank" rel="noopener noreferrer">打开 Google Maps ↗</a>
               </div>
@@ -2473,12 +2512,12 @@ function renderHotelModal() {
 
 /* ================= BASEMAPS & SMART CLUSTERING MAP ENGINE ================= */
 const BASEMAPS = {
-  google:  { url: 'https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&x={x}&y={y}&z={z}', sub: '0123', max: 20, attr: '© Google Maps', label: 'Google 中文' },
-  voyager: { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', sub: 'abcd', max: 20, attr: '© CARTO / OSM', label: '清爽街图' },
-  carto:   { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', sub: 'abcd', max: 20, attr: '© CARTO / OSM', label: '浅白图' },
-  osm:     { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', sub: 'abc', max: 19, attr: '© OSM', label: 'OSM' }
+  google:  { url: 'https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&x={x}&y={y}&z={z}', sub: '0123', max: 20, attr: '© Google Maps', label: 'Google 地图' },
+  google2: { url: 'https://mts{s}.google.com/vt/lyrs=m&hl=zh-CN&x={x}&y={y}&z={z}', sub: '0123', max: 20, attr: '© Google Maps', label: 'Google 备用' },
+  voyager: { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', sub: 'abcd', max: 20, attr: '© CARTO / OSM', label: '备用街图' },
+  osm:     { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', sub: 'abc', max: 19, attr: '© OSM', label: '备用地图' }
 };
-const BM_ORDER = ['google', 'voyager', 'carto', 'osm'];
+const BM_ORDER = ['google', 'google2', 'voyager', 'osm'];
 
 let map = null, activeTileLayer = null, markerLayer = null, routeLayer = null;
 let userMarker = null, userCircle = null, hotelMarker = null;
@@ -2607,7 +2646,7 @@ function onGpsSuccess(pos, shouldCenter) {
     state.gpsPendingCenter = false;
     if (map && state.bm !== 'iframe') {
       map.invalidateSize();
-      map.flyTo([c.latitude, c.longitude], Math.max(map.getZoom() || 13, 15.5), { duration: 0.8, easeLinearity: 0.25 });
+      map.flyTo([c.latitude, c.longitude], Math.max(map.getZoom() || 13, 15), { duration: 0.8, easeLinearity: 0.25 });
       mapChip(`已定位 · 精度约 ±${Math.round(c.accuracy || 20)}m`);
     } else {
       showToast(`已定位 · 精度约 ±${Math.round(c.accuracy || 20)}m`);
@@ -2633,7 +2672,7 @@ function requestGps(centerOnMap, enableSortNear, onGotPos) {
   if (location.protocol === 'file:') showToast('本地预览可能会限制定位，上传至 GitHub Pages（https://）后定位最稳');
   state.gpsPendingCenter = !!centerOnMap;
   if (state.userPos && !onGotPos && centerOnMap) {
-    if (map && state.bm !== 'iframe') map.flyTo([state.userPos.lat, state.userPos.lng], Math.max(map.getZoom() || 13, 15.5), { duration: 0.72, easeLinearity: 0.25 });
+    if (map && state.bm !== 'iframe') map.flyTo([state.userPos.lat, state.userPos.lng], Math.max(map.getZoom() || 13, 15), { duration: 0.72, easeLinearity: 0.25 });
     if (enableSortNear) { state.sortNear = true; refreshUi(); }
     mapChip(`已回到当前位置 · ±${Math.round(state.userPos.acc)}m`);
     return;
@@ -2678,20 +2717,22 @@ function loadScriptPair(cdns, idx, done) {
   if (typeof L !== 'undefined') { done(true); return; }
   if (idx >= cdns.length) { done(false); return; }
   const pair = cdns[idx];
-  const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = pair.css;
-  document.head.appendChild(css);
+  if (pair.css && !document.querySelector(`link[href="${pair.css}"]`)) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = pair.css;
+    document.head.appendChild(css);
+  }
   const s = document.createElement('script');
   s.src = pair.js; s.async = true;
   let settled = false;
-  const timer = setTimeout(() => { if (!settled) { settled = true; loadScriptPair(cdns, idx + 1, done); } }, 4500);
+  const timer = setTimeout(() => { if (!settled) { settled = true; loadScriptPair(cdns, idx + 1, done); } }, 5000);
   s.onload = () => { if (!settled) { settled = true; clearTimeout(timer); done(typeof L !== 'undefined'); } };
   s.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); loadScriptPair(cdns, idx + 1, done); } };
   document.head.appendChild(s);
 }
 function setBasemap(key, isAuto) {
   state.bm = key;
-  document.querySelectorAll('#basemapGrp .mp-btn').forEach(b => b.classList.toggle('active', b.dataset.bm === key));
+  document.querySelectorAll('#basemapGrp .mp-btn').forEach(b => b.classList.toggle('active', key !== 'iframe'));
   document.querySelectorAll('#mscopeGrp [data-ms], #btnMapLabels, #btnMapOpen').forEach(b => b.style.display = key === 'iframe' ? 'none' : '');
   const legWrap = document.getElementById('mapLegendWrap');
   if (legWrap) legWrap.style.display = key === 'iframe' ? 'none' : '';
@@ -2705,13 +2746,14 @@ function setBasemap(key, isAuto) {
   }
   ifr.style.display = 'none'; lm.style.display = 'block';
   if (!map) { initLeafletAsync(); return; }
-  const cfg = BASEMAPS[key]; if (!cfg) return;
-  if (activeTileLayer) map.removeLayer(activeTileLayer);
+  const cfg = BASEMAPS[key] || BASEMAPS.google;
+  if (activeTileLayer) { try { map.removeLayer(activeTileLayer); } catch (e) {} }
   tileLoaded = false; tileErrors = 0; clearTimeout(loadWatch);
-  mapChip(isAuto ? `自动切至 ${cfg.label}…` : `正在加载 ${cfg.label}…`, true);
+  showMapStatus(false);
+  mapChip(isAuto ? `切换至 ${cfg.label}…` : `正在加载 ${cfg.label}…`, true);
   activeTileLayer = L.tileLayer(cfg.url, {
-    subdomains: cfg.sub, maxZoom: cfg.max, attribution: cfg.attr,
-    crossOrigin: false, referrerPolicy: 'no-referrer'
+    subdomains: cfg.sub, maxZoom: cfg.max, maxNativeZoom: cfg.max,
+    attribution: cfg.attr, referrerPolicy: 'no-referrer'
   });
   activeTileLayer.on('tileload', () => {
     if (!tileLoaded) {
@@ -2721,36 +2763,47 @@ function setBasemap(key, isAuto) {
   });
   activeTileLayer.on('tileerror', () => {
     tileErrors++;
-    if (!tileLoaded && tileErrors >= 2) autoFallbackBasemap(key);
+    if (!tileLoaded && tileErrors >= 3) autoFallbackBasemap(key);
   });
   activeTileLayer.addTo(map);
-  setTimeout(() => { map.invalidateSize(); }, 80);
-  loadWatch = setTimeout(() => { if (!tileLoaded) autoFallbackBasemap(key); }, 3800);
+  requestAnimationFrame(() => { if (map) map.invalidateSize(false); });
+  setTimeout(() => { if (map) map.invalidateSize(false); }, 180);
+  loadWatch = setTimeout(() => {
+    if (!tileLoaded) {
+      if (map) map.invalidateSize(false);
+      autoFallbackBasemap(key);
+    }
+  }, 5000);
 }
 function autoFallbackBasemap(failedKey) {
   const idx = BM_ORDER.indexOf(failedKey);
   if (idx >= 0 && idx < BM_ORDER.length - 1) setBasemap(BM_ORDER[idx + 1], true);
-  else showMapStatus(true, '当前浏览器无法加载地图底图', '微信内置预览常会拦截外部地图，建议用 Safari / Chrome 打开 GitHub Pages 链接，或直接调起 Google / Apple 地图。');
+  else {
+    mapChip('底图加载受限，可点下方重试或切嵌框', false);
+    showMapStatus(true, '当前网络加载底图较慢或受限', '请确认使用 Safari / Chrome 打开 GitHub Pages 链接，也可点下方重新加载或使用 Google 嵌框预览。');
+  }
 }
 function initLeafletAsync() {
   if (leafletLoading) return;
   if (typeof L !== 'undefined') { bootMap(); return; }
   leafletLoading = true;
-  showMapStatus(true, '正在加载地图组件…', '如在微信预览里长时间未响应，可改用 Safari / Chrome 打开，或直接调起 Google / Apple 地图导航。');
+  showMapStatus(true, '正在加载 Google 地图…', '首次打开需加载地图组件，如在微信预览内受限建议改用 Safari / Chrome 打开。');
   loadScriptPair([
     { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' },
+    { css: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css', js: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js' },
     { css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' }
   ], 0, ok => {
     leafletLoading = false;
     if (ok) bootMap();
-    else showMapStatus(true, '地图组件被当前环境拦截', '请点右上角改用 Safari / Chrome 打开 GitHub Pages 链接。');
+    else showMapStatus(true, '地图组件被当前网络拦截', '可点下方切换 Google 嵌框，或改用 Safari / Chrome 打开链接。');
   });
 }
 function bootMap() {
   try {
+    showMapStatus(false);
     map = L.map('leafletMap', {
       zoomControl: false, scrollWheelZoom: true,
-      zoomSnap: 0.5, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+      zoomSnap: 1, zoomDelta: 1,
       inertia: true, inertiaDeceleration: 2400
     }).setView([1.288, 103.854], 13);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -2758,16 +2811,20 @@ function bootMap() {
     markerLayer = L.layerGroup().addTo(map);
     map.on('zoomend', syncMapLabelVisibility);
     map.on('popupclose', () => setFocusedPin(null));
+    setBasemap('google', false);
     drawHotelMarker();
     renderMapLayers(false, true);
     if (state.userPos) drawUserMarker();
-    setBasemap(state.bm === 'iframe' ? 'google' : state.bm, false);
-    setTimeout(() => { map.invalidateSize(); syncMapLabelVisibility(); }, 200);
+    if (typeof ResizeObserver !== 'undefined') {
+      const box = document.querySelector('.map-box');
+      if (box) new ResizeObserver(() => { if (map) map.invalidateSize(false); }).observe(box);
+    }
+    setTimeout(() => { if (map) { map.invalidateSize(false); syncMapLabelVisibility(); } }, 220);
+    setTimeout(() => { if (map) map.invalidateSize(false); }, 700);
   } catch (e) {
-    showMapStatus(true, '地图初始化失败', '请尝试切换 Google 嵌框或用 Safari / Chrome 打开。');
+    showMapStatus(true, '地图初始化异常', '请点击下方重新加载，或切换 Google 嵌框预览。');
   }
 }
-
 function buildPopupHtml(r, si, meta) {
   const im = r.images[0];
   const os = openState(r.hours);
@@ -2998,8 +3055,8 @@ function renderMapLayers(keepView, instant) {
       if (instant) map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
       else map.flyToBounds(bounds, { padding: [46, 46], maxZoom: 15, duration: 0.72, easeLinearity: 0.25 });
     } else {
-      if (instant) map.setView(bounds[0], 15.5);
-      else map.flyTo(bounds[0], 15.5, { duration: 0.7, easeLinearity: 0.25 });
+      if (instant) map.setView(bounds[0], 15);
+      else map.flyTo(bounds[0], 15, { duration: 0.7, easeLinearity: 0.25 });
     }
   }
   syncMapLabelVisibility();
@@ -3193,7 +3250,7 @@ function downloadKml() {
 /* ================= EVENT BINDINGS ================= */
 document.querySelectorAll('input[name="view"]').forEach(r => {
   r.addEventListener('change', () => {
-    if ((r.id === 'v-plan' || r.id === 'v-map') && map) setTimeout(() => { map.invalidateSize(); renderMapLayers(true, true); }, 140);
+    if ((r.id === 'v-plan' || r.id === 'v-map') && map) { setTimeout(() => { map.invalidateSize(false); renderMapLayers(true, true); }, 60); setTimeout(() => { if (map) map.invalidateSize(false); }, 320); }
   });
 });
 document.querySelectorAll('input[name="day"]').forEach((r, i) => {
@@ -3253,7 +3310,7 @@ document.getElementById('legendGrid').addEventListener('click', e => {
   if (state.legendCat && CAT_META[state.legendCat]) mapChip(`已筛出「${CAT_META[state.legendCat].short}」`);
 });
 
-document.getElementById('msRetryCarto').addEventListener('click', () => setBasemap('voyager', false));
+document.getElementById('msRetryCarto').addEventListener('click', () => { if (!map) initLeafletAsync(); else setBasemap('google', false); });
 document.getElementById('msUseIframe').addEventListener('click', () => setBasemap('iframe', false));
 document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; refreshUi(); });
 document.getElementById('searchClr').addEventListener('click', () => {
