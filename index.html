@@ -2750,48 +2750,352 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
   box-shadow: 0 0 0 4px var(--day-accent-soft), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
-/* 4. Mobile Floating Bottom Dock Physical Spring Slider */
+/* 4. Mobile Floating Bottom Dock (Clean Step 2 Icon-Pill Style + Tactile Spring) */
 @media (max-width: 900px) {
-  .bot-nav {
-    position: fixed;
-    overflow: hidden;
-  }
   .bot-nav label {
-    position: relative;
-    z-index: 2;
     border-radius: 22px;
-    transition: color 0.24s ease, transform 0.2s var(--ease-spring);
+    transition: color 0.2s ease, transform 0.18s var(--ease-spring);
   }
   .bot-nav label:active { transform: scale(0.93); }
-  .bot-nav-slider {
-    position: absolute;
-    top: 5px; bottom: 5px; left: 0;
-    z-index: 1;
-    border-radius: 22px;
-    background: var(--ink);
-    box-shadow: 0 4px 14px rgba(20, 20, 18, 0.22);
-    pointer-events: none;
-    transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring);
-  }
-  html:not(.no-js) #v-plan:checked ~ .shell .bot-nav label[for="v-plan"],
-  html:not(.no-js) #v-explore:checked ~ .shell .bot-nav label[for="v-explore"],
-  html:not(.no-js) #v-map:checked ~ .shell .bot-nav label[for="v-map"],
-  html:not(.no-js) #v-atlas:checked ~ .shell .bot-nav label[for="v-atlas"] {
-    color: #ffffff !important;
-  }
-  html:not(.no-js) #v-plan:checked ~ .shell .bot-nav label[for="v-plan"] .bnav-ico,
-  html:not(.no-js) #v-explore:checked ~ .shell .bot-nav label[for="v-explore"] .bnav-ico,
-  html:not(.no-js) #v-map:checked ~ .shell .bot-nav label[for="v-map"] .bnav-ico,
-  html:not(.no-js) #v-atlas:checked ~ .shell .bot-nav label[for="v-atlas"] .bnav-ico {
-    background: transparent !important;
-    color: #ffffff !important;
-    transform: scale(1.08);
+  .bot-nav label .bnav-ico {
+    transition: background-color 0.22s var(--ease-out), color 0.22s var(--ease-out), transform 0.26s var(--ease-bounce);
   }
 }
 
 /* Tactile Press on Cards */
 .ecard-media:active img, .acard-img:active img {
   transform: scale(0.985);
+}
+
+
+/* ================= STEP 4: VISUAL READABILITY, COMPACT VIEW, AUTO-COMPACT MINI-MAP & IMAGE RESILIENCE ================= */
+
+/* 1. Outdoor Daylight Legibility (Strictly Warm Paper Light Theme) */
+:root {
+  --ink: #141417;
+  --ink-2: #34343c;
+  --ink-3: #595963;
+  --border: rgba(20, 20, 18, 0.09);
+  --border-strong: rgba(20, 20, 18, 0.16);
+  --botnav-bg: rgba(255, 255, 255, 0.92);
+}
+.map-glass-dock,
+.map-expand-fab {
+  background: rgba(255, 255, 255, 0.93);
+  box-shadow: 0 6px 22px rgba(20, 20, 18, 0.13), 0 0 0 1px rgba(20, 20, 18, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.acard-cat-tag {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(20, 20, 18, 0.06);
+}
+.check-fab {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(20, 20, 18, 0.10) !important;
+}
+.ecard-meta-line,
+.ecard-kicker,
+.brand-meta,
+.day-tab,
+.res-meta {
+  color: var(--ink-3);
+}
+.ecard-why,
+.acard-d,
+.tl-desc,
+.ghost-link {
+  color: var(--ink-2);
+}
+@media (max-width: 900px) {
+  .bot-nav {
+    box-shadow: 0 10px 30px rgba(20, 20, 18, 0.15), 0 0 0 1px rgba(20, 20, 18, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+}
+
+/* 2. Explore Gallery / Compact List Dual-View Switch */
+.exp-tabs-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.density-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.dens-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.16s var(--ease-spring);
+}
+.dens-btn:active { transform: scale(0.92); }
+.dens-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dens-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(20, 20, 18, 0.12);
+}
+
+/* Compact List Mode for Explore Grid */
+.egrid.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .egrid.is-compact {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+.egrid.is-compact .ecard {
+  flex-direction: row !important;
+  align-items: stretch;
+  padding: 10px !important;
+  gap: 12px !important;
+  border-radius: 15px;
+}
+.egrid.is-compact .ecard-media {
+  width: 88px !important;
+  height: 88px !important;
+  padding-bottom: 0 !important;
+  flex: 0 0 88px !important;
+  border-radius: 11px !important;
+  align-self: center;
+}
+.egrid.is-compact .check-fab {
+  top: 9px !important;
+  right: 9px !important;
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 11.5px !important;
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+.egrid.is-compact .check-fab.checked {
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
+  color: #ffffff !important;
+}
+.egrid.is-compact .visited-badge {
+  bottom: 4px !important;
+  left: 4px !important;
+  padding: 1px 6px !important;
+  font-size: 9.5px !important;
+}
+.egrid.is-compact .ecard-body {
+  padding: 1px 0 0 !important;
+  justify-content: space-between;
+}
+.egrid.is-compact .ecard-title {
+  font-size: 14.8px !important;
+  line-height: 1.3 !important;
+  padding-right: 30px;
+  -webkit-line-clamp: 1;
+}
+.egrid.is-compact .ecard-meta-line {
+  margin-top: 3px;
+  font-size: 11.6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.egrid.is-compact .ecard-meta-line > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.egrid.is-compact .ecard-why {
+  margin-top: 4px;
+  font-size: 12.2px;
+  line-height: 1.42;
+  -webkit-line-clamp: 1;
+}
+.egrid.is-compact .ecard-foot {
+  margin-top: 6px !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+.egrid.is-compact .ecard-kicker {
+  font-size: 11px;
+}
+.egrid.is-compact .ghost-link {
+  font-size: 11.8px;
+}
+
+/* 3. Mobile Sticky Mini-Map Auto-Compact & Handle */
+.map-compact-pill {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 446;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 3px 12px rgba(20, 20, 18, 0.14), 0 0 0 1px rgba(20, 20, 18, 0.08);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+}
+.map-compact-pill:active { transform: translateX(-50%) scale(0.94); }
+.map-compact-pill svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.28s var(--ease-spring);
+}
+.shell.map-compact .map-compact-pill svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 900px) {
+  #v-plan:checked ~ .shell .map-compact-pill {
+    display: inline-flex;
+  }
+  #v-plan:checked ~ .shell .map-box {
+    transition: height 0.3s var(--ease-spring);
+  }
+  #v-plan:checked ~ .shell.map-compact .map-box {
+    height: 124px !important;
+  }
+  #v-plan:checked ~ .shell.map-compact .map-float-top {
+    top: 6px;
+    left: 8px;
+    right: 8px;
+  }
+  #v-plan:checked ~ .shell.map-compact .gps-fab {
+    width: 32px;
+    height: 32px;
+    bottom: 8px;
+    right: 8px;
+  }
+  #v-plan:checked ~ .shell.map-compact .gps-fab svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* 4. Warm Shimmer Skeleton + 4-Tone Architectural SVG Image Fallback */
+@keyframes warmShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.ecard-media,
+.acard-img,
+.sg-slide,
+.mcard-thumb {
+  background: linear-gradient(105deg, #eaeae5 25%, #f4f4f0 50%, #eaeae5 75%);
+  background-size: 220% 100%;
+  animation: warmShimmer 1.6s ease-in-out infinite;
+}
+.ecard-media.is-loaded,
+.acard-img.is-loaded,
+.sg-slide.is-loaded,
+.mcard-thumb.is-loaded {
+  animation: none;
+  background: var(--surface-2);
+}
+.mcard-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.mcard-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0 !important;
+}
+.img-fallback {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.94);
+  pointer-events: none;
+}
+.img-fb-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.img-fb-badge svg {
+  width: 20px;
+  height: 20px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.img-fb-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+}
+.egrid.is-compact .img-fb-badge,
+.mcard-thumb .img-fb-badge {
+  width: 34px;
+  height: 34px;
+}
+.egrid.is-compact .img-fb-badge svg,
+.mcard-thumb .img-fb-badge svg {
+  width: 17px;
+  height: 17px;
+}
+.egrid.is-compact .img-fb-lbl,
+.mcard-thumb .img-fb-lbl {
+  display: none;
 }
 
 </style>
@@ -2933,6 +3237,7 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
               </div>
             </div>
 
+            <button type="button" class="map-compact-pill js-only" id="btnMapCompact" data-action="toggle-map-compact" aria-label="展开或收窄小地图"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg><span id="mapCompactTxt">收窄</span></button>
             <button type="button" class="gps-fab js-only" id="btnGpsFab" data-action="locate-me" aria-label="定位我的位置" title="定位我的位置">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="4"/>
@@ -2983,10 +3288,20 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
               <label for="g-spot">景点</label>
               <label for="g-food">美食</label>
             </div>
-            <button type="button" class="near-pill-btn js-only" id="btnSortNear" data-action="sort-near">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-              <span>离我最近</span>
-            </button>
+            <div class="exp-tabs-right js-only">
+              <button type="button" class="near-pill-btn" id="btnSortNear" data-action="sort-near">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                <span>离我最近</span>
+              </button>
+              <div class="density-seg" id="densitySeg" role="group" aria-label="切换画廊或紧凑列表视图">
+                <button type="button" class="dens-btn active" data-density="gallery" aria-label="大图画廊视图" title="大图画廊视图">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="2"/><line x1="3" y1="18" x2="15" y2="18"/><line x1="3" y1="21" x2="11" y2="21"/></svg>
+                </button>
+                <button type="button" class="dens-btn" data-density="compact" aria-label="紧凑列表视图" title="紧凑列表视图">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1.5"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="9" x2="18" y2="9"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><line x1="12" y1="16" x2="21" y2="16"/><line x1="12" y1="19" x2="18" y2="19"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="active-filter-strip js-only" id="activeFilterBar"></div>
         </div>
@@ -3185,7 +3500,6 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
   </div>
 
   <nav class="bot-nav" aria-label="底部导航">
-    <span class="bot-nav-slider js-only" id="botNavSlider" aria-hidden="true"></span>
     <label for="v-plan">
       <span class="bnav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
       <span>行程</span>
@@ -3427,6 +3741,7 @@ function escHtml(s) {
 const STORAGE_KEY = 'sg_food_guide_checked_v1';
 const HOTEL_KEY = 'sg_trip_hotel_v1';
 const SOUV_KEY = 'sg_trip_souvenirs_v1';
+const DENSITY_KEY = 'sg_trip_view_density_v1';
 
 const state = {
   dayIdx: 1,
@@ -3443,6 +3758,7 @@ const state = {
   unchecked: false,
   sortNear: false,
   search: '',
+  viewDensity: 'gallery',
   checked: new Set(),
   userPos: null,
   gpsWatchId: null,
@@ -3471,6 +3787,8 @@ try {
 function saveChecked() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.checked])); } catch (e) {} }
 function saveHotel() { try { localStorage.setItem(HOTEL_KEY, JSON.stringify(state.hotel)); } catch (e) {} }
 function saveSouvenirs() { try { localStorage.setItem(SOUV_KEY, JSON.stringify({ done: [...state.souvDone], custom: state.souvCustom })); } catch (e) {} }
+try { const vd = localStorage.getItem(DENSITY_KEY); if (vd === 'compact' || vd === 'gallery') state.viewDensity = vd; } catch (e) {}
+function saveDensity() { try { localStorage.setItem(DENSITY_KEY, state.viewDensity); } catch (e) {} }
 
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -3568,7 +3886,6 @@ function syncAllSliders() {
   const vChecked = document.querySelector('input[name="view"]:checked');
   if (vChecked) {
     moveSlider(document.getElementById('deskNavSlider'), document.querySelector(`.desk-nav label[for="${vChecked.id}"]`));
-    moveSlider(document.getElementById('botNavSlider'), document.querySelector(`.bot-nav label[for="${vChecked.id}"]`));
   }
   const dChecked = document.querySelector('input[name="day"]:checked');
   if (dChecked) {
@@ -4143,7 +4460,7 @@ function setFocusedPin(id, opts) {
           try { matchedRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         } else {
           const rect = matchedRow.getBoundingClientRect();
-          const targetTop = Math.max(0, window.scrollY + rect.top - 328);
+          const targetTop = Math.max(0, window.scrollY + rect.top - (mapCompactState ? 242 : 328));
           try { window.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (e) {}
         }
       }
@@ -4784,7 +5101,7 @@ function renderMCard(r, opts) {
     ? `${escHtml(o.stopTime)} · ${escHtml(r.area)}${dStr}`
     : `<span class="mcard-st ${os.s}">${escHtml(os.t)}</span> · ${escHtml(meta.short)} · ${escHtml(r.area.split(' · ')[0])}${dStr}`;
   return `<div class="mcard${actCls}" data-focus="${escHtml(r.id)}">
-    <img src="${im ? im.thumb : ''}" referrerpolicy="no-referrer" alt="">
+    <div class="mcard-thumb"><img src="${im ? im.thumb : ''}" referrerpolicy="no-referrer" alt=""></div>
     <div class="mcard-info">
       <div class="mcard-t">${escHtml(titleTxt)}</div>
       <div class="mcard-s">${subHtml}</div>
@@ -4880,6 +5197,128 @@ function syncCarousel() {
 
 function buildCarousel() { syncCarousel(); }
 
+
+/* ================= STEP 4: DENSITY SWITCH, AUTO-COMPACT MINI-MAP & IMAGE RESILIENCE ================= */
+function applyViewDensity(mode, animate) {
+  state.viewDensity = mode === 'compact' ? 'compact' : 'gallery';
+  saveDensity();
+  const grid = document.getElementById('ecardGrid');
+  if (grid) {
+    if (animate && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      grid.style.transition = 'opacity 0.14s ease';
+      grid.style.opacity = '0.42';
+      requestAnimationFrame(() => {
+        grid.classList.toggle('is-compact', state.viewDensity === 'compact');
+        requestAnimationFrame(() => {
+          grid.style.opacity = '1';
+          setTimeout(() => { grid.style.transition = ''; grid.style.opacity = ''; }, 180);
+        });
+      });
+    } else {
+      grid.classList.toggle('is-compact', state.viewDensity === 'compact');
+    }
+  }
+  document.querySelectorAll('#densitySeg [data-density]').forEach(b => {
+    b.classList.toggle('active', b.dataset.density === state.viewDensity);
+  });
+}
+
+let mapCompactState = false, mapManualPin = null, mapResizeT1 = null, mapResizeT2 = null;
+function setMapCompact(compact, recenter) {
+  const next = !!compact;
+  if (mapCompactState === next) return;
+  mapCompactState = next;
+  const shell = document.querySelector('.shell');
+  if (shell) shell.classList.toggle('map-compact', next);
+  const txt = document.getElementById('mapCompactTxt');
+  if (txt) txt.textContent = next ? '展开地图' : '收窄';
+  clearTimeout(mapResizeT1); clearTimeout(mapResizeT2);
+  if (map && state.bm !== 'iframe') {
+    const syncMapAfterResize = () => {
+      if (!map) return;
+      map.invalidateSize(false);
+      if (recenter) {
+        const fid = state.focusedId || (DAYS[state.dayIdx] && DAYS[state.dayIdx].stops[0] && DAYS[state.dayIdx].stops[0].id);
+        const r = fid && ITEM_MAP[fid];
+        if (r) {
+          lockMapProgMove(500);
+          map.panTo([r.lat, r.lng], { animate: true, duration: 0.3 });
+        }
+      }
+    };
+    mapResizeT1 = setTimeout(syncMapAfterResize, 160);
+    mapResizeT2 = setTimeout(() => { if (map) map.invalidateSize(false); }, 340);
+  }
+}
+
+function syncMobileMiniMapHeight() {
+  if (document.querySelector('.pmodal.open')) return;
+  const planChecked = document.getElementById('v-plan') && document.getElementById('v-plan').checked;
+  if (window.innerWidth > 900 || !planChecked) {
+    if (mapCompactState) { mapManualPin = null; setMapCompact(false, false); }
+    return;
+  }
+  const sy = window.scrollY;
+  if (sy < 24) {
+    mapManualPin = null;
+    if (mapCompactState) setMapCompact(false, false);
+    return;
+  }
+  if (mapManualPin !== null) return;
+  if (!mapCompactState && sy > 118) {
+    setMapCompact(true, true);
+  } else if (mapCompactState && sy < 56) {
+    setMapCompact(false, true);
+  }
+}
+
+function resolveImgCategory(imgEl) {
+  const card = imgEl.closest('[data-cat]');
+  if (card && card.dataset.cat) return card.dataset.cat;
+  const idHolder = imgEl.closest('[data-id], [data-modal], [data-focus]');
+  const rid = idHolder && (idHolder.dataset.id || idHolder.dataset.modal || idHolder.dataset.focus);
+  if (rid && ITEM_MAP[rid]) return ITEM_MAP[rid].category;
+  if (state.activeModalId && ITEM_MAP[state.activeModalId]) return ITEM_MAP[state.activeModalId].category;
+  return 'spot-street';
+}
+
+function markImgLoaded(imgEl) {
+  const box = imgEl.closest('.ecard-media, .acard-img, .sg-slide, .mcard-thumb');
+  if (box) box.classList.add('is-loaded');
+}
+
+function applyImgFallback(imgEl) {
+  if (!imgEl || imgEl.dataset.fbDone) return;
+  imgEl.dataset.fbDone = '1';
+  const box = imgEl.closest('.ecard-media, .acard-img, .sg-slide, .mcard-thumb');
+  if (!box) { imgEl.style.display = 'none'; return; }
+  box.classList.add('is-loaded', 'is-fallback');
+  imgEl.style.display = 'none';
+  if (box.querySelector('.img-fallback')) return;
+  const cat = resolveImgCategory(imgEl);
+  const meta = CAT_META[cat] || { short: '精选地点', color: '#3B526B', icon: 'pin' };
+  const fb = document.createElement('div');
+  fb.className = 'img-fallback';
+  fb.style.background = `linear-gradient(135deg, ${meta.color} 0%, ${meta.color}cc 100%)`;
+  fb.innerHTML = `<span class="img-fb-badge">${catSvg(meta.icon)}</span><span class="img-fb-lbl">${escHtml(meta.short)}</span>`;
+  box.appendChild(fb);
+}
+
+function initImageResilience() {
+  document.addEventListener('load', e => {
+    if (e.target && e.target.tagName === 'IMG') markImgLoaded(e.target);
+  }, true);
+  document.addEventListener('error', e => {
+    if (e.target && e.target.tagName === 'IMG') applyImgFallback(e.target);
+  }, true);
+  document.querySelectorAll('.ecard-media img, .acard-img img, .sg-slide img, .mcard-thumb img').forEach(im => {
+    if (im.complete) {
+      if (im.naturalWidth > 0) markImgLoaded(im);
+      else if (im.getAttribute('src')) applyImgFallback(im);
+    }
+  });
+}
+
 function bindCarouselAutoFly() {
   const car = document.getElementById('mapCarousel');
   if (!car) return;
@@ -4928,7 +5367,7 @@ function syncTimelineScrollFocus() {
   const rows = Array.from(pane.querySelectorAll('.tl-row'));
   if (!rows.length) return;
 
-  const focalY = window.innerWidth <= 900 ? 390 : window.innerHeight * 0.36;
+  const focalY = window.innerWidth <= 900 ? (mapCompactState ? 305 : 390) : window.innerHeight * 0.36;
   let bestRow = null, bestDist = Infinity;
   rows.forEach(row => {
     const rect = row.getBoundingClientRect();
@@ -5261,6 +5700,7 @@ function downloadKml() {
 /* ================= EVENT BINDINGS ================= */
 document.querySelectorAll('input[name="view"]').forEach(r => {
   r.addEventListener('change', () => {
+    if (r.id !== 'v-plan' && mapCompactState) { mapManualPin = null; setMapCompact(false, false); }
     syncAllSliders();
     if ((r.id === 'v-plan' || r.id === 'v-map') && map) {
       setTimeout(() => { map.invalidateSize(false); renderMapLayers(true, true); }, 60);
@@ -5275,6 +5715,8 @@ document.querySelectorAll('input[name="day"]').forEach((r, i) => {
     state.focusedId = null;
     activeClusterCtx = null;
     lockTlScroll(850);
+    mapManualPin = null;
+    if (mapCompactState) setMapCompact(false, false);
     syncAllSliders();
     renderMapLayers(false, false);
   });
@@ -5480,6 +5922,7 @@ document.addEventListener('click', e => {
     const a = act.dataset.action, id = act.dataset.id;
     if (a === 'download-kml') { downloadKml(); return; }
     if (a === 'exit-cluster-car') { activeClusterCtx = null; if (map) map.closePopup(); syncCarousel(); return; }
+    if (a === 'toggle-map-compact') { const next = !mapCompactState; mapManualPin = next ? 'compact' : 'expanded'; setMapCompact(next, true); return; }
     if (a === 'open-souvenir') { renderSouvenirModal(false); openModalEl('souvenirModal'); return; }
     if (a === 'open-hotel') { renderHotelModal(); openModalEl('hotelModal'); return; }
     if (a === 'open-filter') { openModalEl('filterModal'); requestAnimationFrame(syncAllSliders); return; }
@@ -5553,12 +5996,30 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+const densSeg = document.getElementById('densitySeg');
+if (densSeg) {
+  densSeg.addEventListener('click', e => {
+    const b = e.target.closest('[data-density]');
+    if (!b || b.dataset.density === state.viewDensity) return;
+    applyViewDensity(b.dataset.density, true);
+  });
+}
+const lmCanvas = document.getElementById('leafletMap');
+if (lmCanvas) {
+  lmCanvas.addEventListener('pointerdown', () => {
+    if (mapCompactState) {
+      mapManualPin = 'expanded';
+      setMapCompact(false, false);
+    }
+  }, { passive: true });
+}
 window.addEventListener('scroll', () => {
   syncScrollElevation();
   if (!tlScrollRaf) {
     tlScrollRaf = true;
     requestAnimationFrame(() => {
       tlScrollRaf = false;
+      syncMobileMiniMapHeight();
       syncTimelineScrollFocus();
     });
   }
@@ -5578,6 +6039,8 @@ window.addEventListener('orientationchange', () => {
 bindModalStickyTitle();
 bindCarouselAutoFly();
 document.documentElement.classList.remove('no-js');
+applyViewDensity(state.viewDensity, false);
+initImageResilience();
 renderSouvenirModal(false);
 refreshUi(false);
 buildCarousel(DAYS[state.dayIdx]);
