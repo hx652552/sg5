@@ -4268,6 +4268,59 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
 .acard.stamped .passport-stamp { display: inline-flex; }
 .acard.stamped .acard-img img { filter: sepia(0.18) saturate(0.88); }
 
+
+/* ================= PHASE 4.5: 53-FLAVOR PASSPORT + CUSTOM ATLAS DISHES ================= */
+.pp-actions-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pp-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 29px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 11.8px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s var(--ease-spring), opacity 0.16s ease;
+}
+.pp-add-btn:active { transform: scale(0.95); }
+.pp-add-btn svg {
+  width: 12.5px; height: 12.5px; stroke: currentColor; fill: none;
+  stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round;
+}
+.acard-must-tag {
+  position: absolute;
+  top: 12px;
+  left: 84px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(168, 74, 62, 0.90);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.acard.is-custom-atlas .ecard-kicker {
+  color: #8C6239;
+  font-weight: 700;
+}
+.ghost-link.danger {
+  color: #B91C1C;
+}
+
 </style>
 </head>
 <body>
@@ -4327,7 +4380,7 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
           <label for="v-plan">行程与地图</label>
           <label for="v-explore">探索 (114)</label>
           <label for="v-map">全屏地图</label>
-          <label for="v-atlas">图鉴 (31)</label>
+          <label for="v-atlas" id="navAtlasLbl">图鉴 (53)</label>
         </nav>
         <div class="top-actions js-only">
           <button type="button" class="icon-pill souv-btn" id="btnSouvTop" data-action="open-souvenir" aria-label="伴手礼清单">
@@ -4624,32 +4677,38 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
     <section class="view-sec" id="viewAtlas">
       <div class="atlas-wrap">
         <div class="ag-bar">
-          <label class="f-lbl" for="ag-all">全部 31</label>
-          <label class="f-lbl" for="ag-drink">特色饮品 (11)</label>
-          <label class="f-lbl" for="ag-snack-r">咸口小吃 (6)</label>
-          <label class="f-lbl" for="ag-dessert">甜品糕点 (6)</label>
-          <label class="f-lbl" for="ag-main">主食硬菜 (8)</label>
+          <label class="f-lbl" for="ag-all" id="agLblAll">全部 53</label>
+          <label class="f-lbl" for="ag-main" id="agLblMain">主食硬菜 (20)</label>
+          <label class="f-lbl" for="ag-snack-r" id="agLblSnack">咸口小吃 (12)</label>
+          <label class="f-lbl" for="ag-dessert" id="agLblDessert">甜品糕点 (10)</label>
+          <label class="f-lbl" for="ag-drink" id="agLblDrink">特色饮品 (11)</label>
         </div>
         <div class="passport-card js-only" id="atlasPassport">
           <div class="pp-top">
             <div class="pp-title-grp">
-              <span class="pp-kicker">SINGAPORE FLAVOR PASSPORT · 风味护照</span>
+              <span class="pp-kicker">SINGAPORE FLAVOR PASSPORT · 狮城风味护照</span>
               <div class="pp-rank-row">
                 <strong class="pp-rank" id="ppRank">寻味新人 · 待启程</strong>
-                <span class="pp-count mono" id="ppCount">0 / 31</span>
+                <span class="pp-count mono" id="ppCount">0 / 53</span>
               </div>
             </div>
-            <div class="pp-filter-seg" id="ppFilterSeg" role="group" aria-label="按品尝状态筛选图鉴">
-              <button type="button" class="pp-fbtn active" data-pp-flt="all">全部</button>
-              <button type="button" class="pp-fbtn" data-pp-flt="todo">未品尝</button>
-              <button type="button" class="pp-fbtn" data-pp-flt="done">已盖章</button>
+            <div class="pp-actions-row">
+              <div class="pp-filter-seg" id="ppFilterSeg" role="group" aria-label="按品尝状态筛选图鉴">
+                <button type="button" class="pp-fbtn active" data-pp-flt="all">全部</button>
+                <button type="button" class="pp-fbtn" data-pp-flt="todo">未品尝</button>
+                <button type="button" class="pp-fbtn" data-pp-flt="done">已盖章</button>
+              </div>
+              <button type="button" class="pp-add-btn" data-action="open-add-atlas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>自建美食</span>
+              </button>
             </div>
           </div>
           <div class="pp-bar-track" aria-hidden="true"><span class="pp-bar-fill" id="ppBarFill"></span></div>
           <div class="pp-cats" id="ppCats">
-            <button type="button" class="pp-cat-pill" data-pp-ag="ag-main"><span>主食硬菜</span><b class="mono" id="ppCat-main">0/8</b></button>
-            <button type="button" class="pp-cat-pill" data-pp-ag="ag-snack-r"><span>咸口小吃</span><b class="mono" id="ppCat-snack">0/6</b></button>
-            <button type="button" class="pp-cat-pill" data-pp-ag="ag-dessert"><span>甜品糕点</span><b class="mono" id="ppCat-dessert">0/6</b></button>
+            <button type="button" class="pp-cat-pill" data-pp-ag="ag-main"><span>主食硬菜</span><b class="mono" id="ppCat-main">0/20</b></button>
+            <button type="button" class="pp-cat-pill" data-pp-ag="ag-snack-r"><span>咸口小吃</span><b class="mono" id="ppCat-snack">0/12</b></button>
+            <button type="button" class="pp-cat-pill" data-pp-ag="ag-dessert"><span>甜品糕点</span><b class="mono" id="ppCat-dessert">0/10</b></button>
             <button type="button" class="pp-cat-pill" data-pp-ag="ag-drink"><span>特色饮品</span><b class="mono" id="ppCat-drink">0/11</b></button>
           </div>
         </div>
@@ -4671,6 +4730,28 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
           </div>
         </div>
         <div class="agrid" id="atlasGrid">
+<article class="acard" data-ag="main" data-aidx="31"><div class="acard-img" data-modal="maxwell" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUTZEA865FR8CUV74j8qyrytvLDUljTTEp4bpE7fhyepGnTG72BcoL858&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="海南鸡饭"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="31" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">海南鸡饭</h3><div class="acard-e">Hainanese Chicken Rice</div><p class="acard-d">新加坡国菜！皮爽肉滑的白斩鸡配鸡油香饭，蘸蒜蓉红辣酱、姜蓉与老抽三味酱。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="maxwell" role="button" tabindex="0"><div class="ashop-v"><b>麦士威熟食中心（天天/阿仔）</b><small>牛车水 · 佛牙寺对面 <span class="ashop-dist mono" data-dist-card="maxwell" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="boontongkee">文东记总店 ›</button><button type="button" class="alt-text-link" data-modal="chinchin">津津餐室 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">新加坡国菜</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="maxwell">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Maxwell%20Food%20Centre%2C%201%20Kadayanallur%20St%2C%20Singapore%20069184&amp;destination_place_id=ChIJseQsTQ0Z2jERqpBTWF0Zf84&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="32"><div class="acard-img" data-modal="songfa-newbridge" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsi11jcYqRW_tHIE-aaZ3ELkhsfndNAnPtoDpsM3pUXP8kboBnoCyAF6g&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="潮州白胡椒肉骨茶"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="32" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">潮州白胡椒肉骨茶</h3><div class="acard-e">Teochew Bak Kut Teh</div><p class="acard-d">清亮辛香的白胡椒蒜头猪骨汤，排骨脱骨软嫩，蘸黑酱油红辣椒配油条和免费续汤。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="songfa-newbridge" role="button" tabindex="0"><div class="ashop-v"><b>松发肉骨茶（新桥路总店）</b><small>克拉码头 · 新桥路 <span class="ashop-dist mono" data-dist-card="songfa-newbridge" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="songfa-suntec">松发新达城店 ›</button><button type="button" class="alt-text-link" data-modal="songfa-chinatown">松发唐城坊店 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">免费续热汤</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="songfa-newbridge">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Song%20Fa%20Bak%20Kut%20Teh%20%2811%20New%20Bridge%20Rd%29%2C%2011%20New%20Bridge%20Rd%2C%20%2301-01%2C%20Singapore%20059383&amp;destination_place_id=ChIJP1jDgAoZ2jER9XCcxNoXvcc&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="33"><div class="acard-img" data-modal="jumbo" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtZJXuHdvis-3be8g3paM99R69u0NkMiRui5pRk_tM_h55SPF5E1qMvuM&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="辣椒螃蟹配炸馒头"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="33" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">辣椒螃蟹配炸馒头</h3><div class="acard-e">Chilli Crab w/ Fried Mantou</div><p class="acard-d">饱满大肉蟹裹满微辣酸甜的蛋花番茄辣酱，精髓是用刚出锅的金黄小馒头蘸满酱汁。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="jumbo" role="button" tabindex="0"><div class="ashop-v"><b>珍宝海鲜 · 河滨坊店</b><small>克拉码头 / 新加坡河畔 <span class="ashop-dist mono" data-dist-card="jumbo" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="mellben">龙海鲜螃蟹王 ›</button><button type="button" class="alt-text-link" data-modal="kek">琼荣记海鲜 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">狮城海鲜头牌</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="jumbo">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=JUMBO%20Seafood%20-%20The%20Riverwalk%2C%2020%20Upper%20Circular%20Rd%2C%20%23B1-48%20The%20Riverwalk%2C%20Singapore%20058416&amp;destination_place_id=ChIJw51YdBIZ2jERoa5GzNLFYvk&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="34"><div class="acard-img" data-modal="laksa216" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsKVzkEo8p7_kGIjk7MXE-4iSsnyi3Zs8Il3mc20i3dBCUhRWG2wTtFh97&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="加东叻沙"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="34" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">加东叻沙</h3><div class="acard-e">Katong Laksa</div><p class="acard-d">香浓椰浆虾米辣汤配鲜蛤鱼饼，粗米粉剪成短截，不用筷子直接用大汤匙连汤舀着吃。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="laksa216" role="button" tabindex="0"><div class="ashop-v"><b>328 加东叻沙 · 216号店</b><small>东海岸 / 如切 <span class="ashop-dist mono" data-dist-card="laksa216" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="toastbox-bugis">土司工坊武吉士店 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">用勺舀着吃</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="laksa216">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=328%20Katong%20Laksa%20%28216%20E%20Coast%20Rd%29%2C%20216%20E%20Coast%20Rd%2C%20Singapore%20428914&amp;destination_place_id=ChIJge0utQwY2jERDCmGSvicusI&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="35"><div class="acard-img" data-modal="oldairport" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCr0PAWUk_mGIZ057ZiEYmyfOqKL9YgrPJYaA-Bgo7wW-bc-s7kMbDSWs&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="镬气炒粿条"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="35" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">镬气炒粿条</h3><div class="acard-e">Char Kway Teow</div><p class="acard-d">猪油猛火快炒扁粿条、黄面、腊肠、鲜蛤与豆芽，带微甜黑酱油焦香与浓郁锅气。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="oldairport" role="button" tabindex="0"><div class="ashop-v"><b>旧机场路熟食中心</b><small>达科达 / 加冷 <span class="ashop-dist mono" data-dist-card="oldairport" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="laupasat">老巴刹 ›</button><button type="button" class="alt-text-link" data-modal="chinatowncomplex">牛车水大厦 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">熟食中心灵魂</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="oldairport">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Old%20Airport%20Road%20Food%20Centre%2C%2051%20Old%20Airport%20Rd%2C%20Singapore%20390051&amp;destination_place_id=ChIJWzTvXEcY2jERvSzB8XNKKCk&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="36"><div class="acard-img" data-modal="frogporridge" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD464xUjQdhsMUUcMxBxUV8iNXD0yEvxL4H8iBopoNSPYiGBqwCU_-2edd&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="砂锅宫保田鸡粥"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="36" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">砂锅宫保田鸡粥</h3><div class="acard-e">Claypot Kung Pao Frog Porridge</div><p class="acard-d">新加坡标志性深夜美食：滚烫砂锅宫保田鸡滑嫩紧实、浓汁拌入绵密白粥极其下饭。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="frogporridge" role="button" tabindex="0"><div class="ashop-v"><b>芽笼 9 巷田鸡粥</b><small>芽笼 9 巷 <span class="ashop-dist mono" data-dist-card="frogporridge" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">深夜 03:45</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="frogporridge">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Geylang%20Lor%209%20Fresh%20Frog%20Porridge%2C%20235%20Geylang%20Road%2C%20Lor%209%20Geylang%2C%20Singapore%20389294&amp;destination_place_id=ChIJPYIoKzEY2jERvlt1euL28Yg&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="37"><div class="acard-img" data-modal="violetoon" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcCa0K5XvvnN1sTQsqJn3G7KMwWf89WNQ3I8AlF1vPe_pHg-pwtDX6x3Yd&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="娘惹仁当牛肉 &amp; 黑果焖鸡"><span class="acard-cat-tag">主食硬菜</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="37" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">娘惹仁当牛肉 &amp; 黑果焖鸡</h3><div class="acard-e">Beef Rendang &amp; Ayam Buah Keluak</div><p class="acard-d">华人与马来香料融合的土生华人硬菜：慢炖椰香仁当牛腱与独特浓郁的黑果焖鸡。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="violetoon" role="button" tabindex="0"><div class="ashop-v"><b>Violet Oon（国家美术馆）</b><small>市政厅 · 新加坡国家美术馆2楼 <span class="ashop-dist mono" data-dist-card="violetoon" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="peramakan">PeraMakan 娘惹餐厅 ›</button><button type="button" class="alt-text-link" data-modal="hjh">Hjh Maimunah ›</button></div><div class="ecard-foot"><span class="ecard-kicker">土生华人文化</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="violetoon">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=National%20Kitchen%20by%20Violet%20Oon%2C%201%20St%20Andrew%27s%20Rd%2C%20%2302-01%20National%20Gallery%2C%20Singapore%20178957&amp;destination_place_id=ChIJ33v3PKcZ2jERNogFrxUdKEo&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="38"><div class="acard-img" data-modal="leongkee" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6rR-8A4Zoq2gXKZdk7UzN-pGnbv8D0MmhuyQV6BTe1tJEU5EJj3KpjvHx&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="巴生黑汤与干肉骨茶"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="38" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">巴生黑汤与干肉骨茶</h3><div class="acard-e">Klang Herbal &amp; Dry Bak Kut Teh</div><p class="acard-d">区别于潮州白胡椒派，主打深厚药材黑汤与加入鱿鱼丝、秋葵、干辣椒爆炒的砂锅干肉骨茶。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="leongkee" role="button" tabindex="0"><div class="ashop-v"><b>梁记（巴生）肉骨茶</b><small>芽笼路 <span class="ashop-dist mono" data-dist-card="leongkee" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">药材派 &amp; 干锅</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="leongkee">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Leong%20Kee%20%28Klang%29%20Bak%20Kut%20Teh%2C%20251%20Geylang%20Rd%2C%20Singapore%20389309&amp;destination_place_id=ChIJO2qI0TAY2jERpWSSkVCnFGo&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="39"><div class="acard-img" data-modal="taihwa" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsqcxsjGDxT2qSHB76CkC8MmjenJaTWjzvxtrB9BDKQEUDALn5DJxJ9bM&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="黑醋干捞肉脞面"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="39" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">黑醋干捞肉脞面</h3><div class="acard-e">Bak Chor Mee (Mee Pok)</div><p class="acard-d">弹牙宽面薄拌入香浓黑醋、辣油、肉碎、猪肝、炸扁鱼和云吞，酸辣开胃极其上头。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="taihwa" role="button" tabindex="0"><div class="ashop-v"><b>大华猪肉粿条面</b><small>劳明达 / 克罗福巷 <span class="ashop-dist mono" data-dist-card="taihwa" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">米其林名摊</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="taihwa">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Hill%20Street%20Tai%20Hwa%20Pork%20Noodle%2C%20Crawford%20Lane%2C%20466%20Crawford%20Ln%2C%20%2301-12%2C%20Singapore%20190466&amp;destination_place_id=ChIJuYHZKrQZ2jERuAMG3qVN5pk&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="40"><div class="acard-img" data-modal="blancocourt" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWn23hUjBETDvcVKtDgnYjLYRHzA1kdrcxR3cEQ8szIZobfEs61Gqnw9o&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="传统排骨大虾面汤"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="40" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">传统排骨大虾面汤</h3><div class="acard-e">Traditional Prawn Noodle Soup</div><p class="acard-d">大量虾壳与猪骨久熬出的深琥珀色浓鲜汤底，搭大虾与脱骨排骨，黄面+米粉混搭最地道。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="blancocourt" role="button" tabindex="0"><div class="ashop-v"><b>白兰阁街虾面</b><small>美芝路 · 近哈芝巷 <span class="ashop-dist mono" data-dist-card="blancocourt" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">早午市浓汤</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="blancocourt">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Blanco%20Court%20Prawn%20Mee%2C%20243%20Beach%20Rd%2C%20%2301-01%2C%20Singapore%20189754&amp;destination_place_id=ChIJJUHYrbEZ2jERVRzg3JSGR9o&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="41"><div class="acard-img" data-modal="muthus" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSZzMOGNPA7FfyU1x_vqVjhJG1XNzC06IIClGePpzcwnCHx9hQ08HeKMNv&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="印度香料咖喱鱼头"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="41" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">印度香料咖喱鱼头</h3><div class="acard-e">Singapore Fish Head Curry</div><p class="acard-d">新加坡本土发明的华印融合大菜：大块红鲷鱼头浸在酸辣浓郁的秋葵番茄咖喱汤里极下饭。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="muthus" role="button" tabindex="0"><div class="ashop-v"><b>Muthu&#x27;s Curry 咖喱鱼头</b><small>小印度 · 跑马埔路 <span class="ashop-dist mono" data-dist-card="muthus" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">小印度名菜</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="muthus">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Muthu%27s%20Curry%2C%20138%20Race%20Course%20Rd%2C%20%2301-01%2C%20Singapore%20218591&amp;destination_place_id=ChIJkYBwH8cZ2jERD6jfTNAFHMs&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="main" data-aidx="42"><div class="acard-img" data-modal="scissor" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoqjq7ANAaHPk74qhHOAASeL1ooIIxQV_5B_XHehalZLc5QpB-to8ucj1o&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="剪刀剪双酱咖喱饭"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="42" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">剪刀剪双酱咖喱饭</h3><div class="acard-e">Scissor-Cut Curry Rice</div><p class="acard-d">1930 年代流传的草根奇观：自选卤肉炸猪排焖菜，大剪刀咔嚓剪碎后豪迈淋满咖喱与老卤。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="scissor" role="button" tabindex="0"><div class="ashop-v"><b>美芝律剪刀剪咖喱饭</b><small>惹兰勿刹 <span class="ashop-dist mono" data-dist-card="scissor" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">1930 草根名食</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="scissor">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Beach%20Road%20Scissor%20Cut%20Curry%20Rice%2C%20229%20Jln%20Besar%2C%20Singapore%20208905&amp;destination_place_id=ChIJK2AGaMgZ2jERmsLbnSfyF20&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="43"><div class="acard-img" data-modal="laupasat" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNFRzQf1Fp6FKzwq5ykCoE3gLesQV2kOtN4tOfzNMTT_FqqvKeZWI8VhQ&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="炭烤沙爹串"><span class="acard-cat-tag">咸口小吃</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="43" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">炭烤沙爹串</h3><div class="acard-e">Charcoal Satay Skewers</div><p class="acard-d">炭火现烤的微甜香料鸡、牛、羊肉与大虾串，配粗粒香浓花生酱、洋葱块、黄瓜与马来粽饭。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="laupasat" role="button" tabindex="0"><div class="ashop-v"><b>老巴刹 · 沙爹街夜市</b><small>金融区 / 莱佛士码头 <span class="ashop-dist mono" data-dist-card="laupasat" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="seahim">海皇熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">19:00 露天夜市</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="laupasat">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Lau%20Pa%20Sat%2C%2018%20Raffles%20Quay%2C%20Singapore%20048582&amp;destination_place_id=ChIJ5Y6l4Q0Z2jERYL0KDIjT6v0&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="44"><div class="acard-img" data-modal="maxwell" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLLTK415DhTSGjQevO6qbuDt8kdkveQXaQKYYTut-vXfzAgRNSKBnNYJrg&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="潮州蚝煎"><span class="acard-cat-tag">咸口小吃</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="44" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">潮州蚝煎</h3><div class="acard-e">Oyster Omelette (Orh Luak)</div><p class="acard-d">薯粉蛋糊煎到外脆里糯、铺满肥美鲜蚝与香菜，灵魂是一定要蘸微辣带酸的鱼露蒜蓉辣椒酱。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="maxwell" role="button" tabindex="0"><div class="ashop-v"><b>麦士威熟食中心</b><small>牛车水 · 佛牙寺对面 <span class="ashop-dist mono" data-dist-card="maxwell" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="frogporridge">芽笼 9 巷 ›</button><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">外脆里糯</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="maxwell">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Maxwell%20Food%20Centre%2C%201%20Kadayanallur%20St%2C%20Singapore%20069184&amp;destination_place_id=ChIJseQsTQ0Z2jERqpBTWF0Zf84&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="45"><div class="acard-img" data-modal="zamzam" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNhhe5a2T-yN2uaQsdP5y2QYBhf5XU6hEuzGpdHgl4zOieM_RIVAyc3wg&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="印度馅料煎饼"><span class="acard-cat-tag">咸口小吃</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="45" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">印度馅料煎饼</h3><div class="acard-e">Murtabak</div><p class="acard-d">现场手工甩饼包入满满香料鸡肉/羊肉碎、洋葱和鸡蛋煎至酥脆，撕开蘸浓稠咖喱酱吃。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="zamzam" role="button" tabindex="0"><div class="ashop-v"><b>Zam Zam 百年印度老店</b><small>甘榜格南 · 苏丹回教堂对面 <span class="ashop-dist mono" data-dist-card="zamzam" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">1908 百年老店</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="zamzam">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Singapore%20Zam%20Zam%20Restaurant%2C%20697-699%20N%20Bridge%20Rd%2C%20Singapore%20198675&amp;destination_place_id=ChIJbT_FF6UZ2jERsNXpMaOUfzw&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="46"><div class="acard-img" data-modal="oldairport" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRw0HI_sQQKgwEWogi2Eu9sJsMAIiZWY7i4yNjt-7vzQL8SAO4ciUoNGW8&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="水果虾膏罗惹"><span class="acard-cat-tag">咸口小吃</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="46" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">水果虾膏罗惹</h3><div class="acard-e">Singapore Rojak</div><p class="acard-d">烤脆油条、豆卜、凤梨、青芒、沙葛与黄瓜拌入咸甜发酵虾膏（黑酱）并撒满现磨碎花生。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="oldairport" role="button" tabindex="0"><div class="ashop-v"><b>旧机场路熟食中心</b><small>达科达 / 加冷 <span class="ashop-dist mono" data-dist-card="oldairport" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">南洋风味沙拉</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="oldairport">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Old%20Airport%20Road%20Food%20Centre%2C%2051%20Old%20Airport%20Rd%2C%20Singapore%20390051&amp;destination_place_id=ChIJWzTvXEcY2jERvSzB8XNKKCk&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="47"><div class="acard-img" data-modal="kimchoo" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkctbvbPsai2Akxcy9zocO5OpOVYIYCIFY97dkeivJZti3h4MDYLg14cLf&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="娘惹小金杯 &amp; 娘惹肉粽"><span class="acard-cat-tag">咸口小吃</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="47" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">娘惹小金杯 &amp; 娘惹肉粽</h3><div class="acard-e">Kueh Pie Tee &amp; Nyonya Dumpling</div><p class="acard-d">一口一个的酥脆薄壳小金杯塞满沙葛虾仁，以及用冬瓜糖、五香肉末与蝶豆花糯米包的娘惹粽。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="kimchoo" role="button" tabindex="0"><div class="ashop-v"><b>金珠肉粽（加东老店）</b><small>如切 / 东海岸路 <span class="ashop-dist mono" data-dist-card="kimchoo" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="ann-chin-popiah">安珍手工薄饼 ›</button><button type="button" class="alt-text-link" data-modal="violetoon">Violet Oon ›</button></div><div class="ecard-foot"><span class="ecard-kicker">土生华人小吃</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="kimchoo">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Kim%20Choo%20Kueh%20Chang%20%28Katong%29%2C%20111%20E%20Coast%20Rd%2C%20%23109%2C%20Singapore%20428801&amp;destination_place_id=ChIJS-SE7XIY2jER3w3c2u4nb64&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="snack" data-aidx="48"><div class="acard-img" data-modal="souv-irvins-bugis" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVZilS4W-CZ4f3W158ZM5w250t3jWLARjnIQCjeye-S-Z7aa0XCwXyODPH&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="咸蛋黄炸鱼皮"><span class="acard-cat-tag">咸口小吃</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="48" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">咸蛋黄炸鱼皮</h3><div class="acard-e">Salted Egg Fish Skin</div><p class="acard-d">新加坡风靡全亚洲的国民零嘴：酥脆炸鱼皮裹满沙沙咸蛋黄、咖喱叶与微辣红椒碎。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="souv-irvins-bugis" role="button" tabindex="0"><div class="ashop-v"><b>IRVINS（武吉士白沙浮店）</b><small>武吉士 · 离住处约350m <span class="ashop-dist mono" data-dist-card="souv-irvins-bugis" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="ecard-foot"><span class="ecard-kicker">国民伴手礼零嘴</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="souv-irvins-bugis">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=IRVINS%20at%20Bugis%20Junction%2C%20200%20Victoria%20St%2C%20%2301-K12%20Bugis%20Junction%2C%20Singapore%20188021&amp;destination_place_id=ChIJcSikjuIZ2jERLS4HSNzyMXY&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="dessert" data-aidx="49"><div class="acard-img" data-modal="yykafei" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0SXtAmRn9owOlgLW2NRZEOvquG3Lv-WXeqTUoMeX5esndSdulLFGUhKU&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="咖椰牛油吐司 + 半熟蛋"><span class="acard-cat-tag">甜品糕点</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="49" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">咖椰牛油吐司 + 半熟蛋</h3><div class="acard-e">Kaya Butter Toast &amp; Soft-Boiled Eggs</div><p class="acard-d">新加坡国民早茶标配：热烤脆吐司或厚软面包夹冰黄油与斑兰椰蛋酱，配酱油胡椒半熟蛋。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="yykafei" role="button" tabindex="0"><div class="ashop-v"><b>喜园（南洋早餐老店）</b><small>武吉士 · 美芝路 <span class="ashop-dist mono" data-dist-card="yykafei" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="yakun-middle">亚坤 Ya Kun ›</button><button type="button" class="alt-text-link" data-modal="chin-mee-chin">真美珍茶室 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">国民早茶标配</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="yykafei">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=YY%20Kafei%20Dian%2C%2037%20Beach%20Rd%2C%20%2301-01%2C%20Singapore%20189678&amp;destination_place_id=ChIJd7lvgqUZ2jERuLJ1BkIDsV0&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="dessert" data-aidx="50"><div class="acard-img" data-modal="chinatowncomplex" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8KO5m01GSuf5gT_7-_xl09bQGEmo8BC4JTzE1d1GQVBhkT3Cs3sSrqjFU&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="椰糖煎蕊"><span class="acard-cat-tag">甜品糕点</span><span class="acard-must-tag">★ 必吃王牌</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="50" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">椰糖煎蕊</h3><div class="acard-e">Chendol (Cendol)</div><p class="acard-d">细刨冰上铺满翠绿斑兰粉条、软糯红豆，豪迈淋上鲜榨浓椰浆与深棕马六甲椰糖（Gula Melaka）。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="chinatowncomplex" role="button" tabindex="0"><div class="ashop-v"><b>牛车水大厦熟食中心</b><small>牛车水 · 史密斯街 <span class="ashop-dist mono" data-dist-card="chinatowncomplex" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="peramakan">PeraMakan 娘惹餐厅 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">南洋冰品之王</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="chinatowncomplex">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Chinatown%20Complex%2C%20335%20Smith%20St%2C%20Singapore%20050335&amp;destination_place_id=ChIJAenlH3MZ2jERqjoWXlxEH6w&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="dessert" data-aidx="51"><div class="acard-img" data-modal="tongheng" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPU3N44oLBjqtDqARTJLKtlVp-Jh6e6yr_-IrmVvgJxUou_JtZ33uP-vU&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="古早菱形蛋挞"><span class="acard-cat-tag">甜品糕点</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="51" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">古早菱形蛋挞</h3><div class="acard-e">Diamond-Shaped Egg Tart</div><p class="acard-d">牛车水流传数十年的古早手艺，标志性菱形千层酥皮松化不腻、蛋芯嫩滑（椰丝款尤香）。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="tongheng" role="button" tabindex="0"><div class="ashop-v"><b>东兴古早酥饼</b><small>牛车水 · 桥南路 <span class="ashop-dist mono" data-dist-card="tongheng" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="rochor">梧槽豆花水 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">牛车水古早酥饼</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="tongheng">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Tong%20Heng%20Traditional%20Cantonese%20Pastries%2C%20285%20South%20Bridge%20Rd%2C%20Singapore%20058833&amp;destination_place_id=ChIJzSsOLQ0Z2jERqIFackFNEzI&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
+<article class="acard" data-ag="dessert" data-aidx="52"><div class="acard-img" data-modal="ah-chew" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0zqzFlMnCNlYjmUZkslfym2_die9yyRfLF7fuRB-t3T33jElwV31q7FY&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="杨枝甘露 &amp; 鲜芒雪花冰"><span class="acard-cat-tag">甜品糕点</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="52" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">杨枝甘露 &amp; 鲜芒雪花冰</h3><div class="acard-e">Mango Pomelo Sago &amp; Shaved Ice</div><p class="acard-d">热带夜晚最爽快的冷气甜品续摊：浓滑芒果西米露、绵密雪花冰，或温润香浓黑芝麻糊。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="ah-chew" role="button" tabindex="0"><div class="ashop-v"><b>阿秋甜品（武吉士）</b><small>武吉士 · 连城街 <span class="ashop-dist mono" data-dist-card="ah-chew" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="meiheongyuen">味香园甜品 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">深夜冷热糖水</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="ah-chew">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Ah%20Chew%20Desserts%2C%201%20Liang%20Seah%20St%2C%20%2301-10%2F11%20Liang%20Seah%20Place%2C%20Singapore%20189032&amp;destination_place_id=ChIJCRd5-K8Z2jER5mCE-Fge3Ug&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
 <article class="acard" data-ag="main" data-aidx="0"><div class="acard-img" data-modal="seahim" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQbNAv5d3L72CTHPnO1E1D7DI7MSpch-Ff9_fKBNZ-Wv-ug4pE4Pth2RI&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="炒福建虾面"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="0" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">炒福建虾面</h3><div class="acard-e">Hokkien Prawn Mee</div><p class="acard-d">黄面与粗米粉拌炒鲜虾鱿鱼，一定要挤青桔、蘸辣椒酱。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="seahim" role="button" tabindex="0"><div class="ashop-v"><b>海皇熟食中心</b><small>港湾 / 怡丰城对面 <span class="ashop-dist mono" data-dist-card="seahim" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">熟食中心</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="seahim">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Seah%20Im%20Food%20Centre%2C%202%20Seah%20Im%20Rd%2C%20Singapore%20099114&amp;destination_place_id=ChIJ3_Lpm-Eb2jERLpMzVFxi_vs&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
 <article class="acard" data-ag="main" data-aidx="1"><div class="acard-img" data-modal="laksa216" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCF2dH0Z0x0r2IXmhPw8hLsfLvUd5ClC2vYf_phDfvL_bxVzIs8QRl6GI&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="椰浆饭"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="1" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">椰浆饭</h3><div class="acard-e">Nasi Lemak</div><p class="acard-d">椰浆斑斓香饭配炸鸡翅、荷包蛋、江鱼仔花生与甜辣叁巴酱。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="laksa216" role="button" tabindex="0"><div class="ashop-v"><b>328 加东叻沙</b><small>东海岸 / 如切 <span class="ashop-dist mono" data-dist-card="laksa216" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="seahim">海皇熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">顺路推荐</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="laksa216">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=328%20Katong%20Laksa%20%28216%20E%20Coast%20Rd%29%2C%20216%20E%20Coast%20Rd%2C%20Singapore%20428914&amp;destination_place_id=ChIJge0utQwY2jERDCmGSvicusI&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
 <article class="acard" data-ag="main" data-aidx="2"><div class="acard-img" data-modal="seahim" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQl81cu9y1iDSXLbiNXG7wUGclCtLwDH8sk-T6y51Z7Xr25stq8QCDFSVO&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="叁巴烤魔鬼鱼"><span class="acard-cat-tag">主食硬菜</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="2" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">叁巴烤魔鬼鱼</h3><div class="acard-e">Sambal Stingray</div><p class="acard-d">香蕉叶上铺满虾米辣椒酱炭烤，挤满青桔汁酸辣过瘾。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="seahim" role="button" tabindex="0"><div class="ashop-v"><b>海皇熟食中心</b><small>港湾 / 怡丰城对面 <span class="ashop-dist mono" data-dist-card="seahim" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">熟食中心</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="seahim">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Seah%20Im%20Food%20Centre%2C%202%20Seah%20Im%20Rd%2C%20Singapore%20099114&amp;destination_place_id=ChIJ3_Lpm-Eb2jERLpMzVFxi_vs&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
@@ -4702,7 +4783,7 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
 <article class="acard" data-ag="drink" data-aidx="28"><div class="acard-img" data-modal="maxwell" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRxoUCMzMCZWLOLYug8LmmflC73rF1-nT1QCFgF-68EmcnJy18HdFIuk3e&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="鲜榨青桔甘蔗汁"><span class="acard-cat-tag">特色饮品</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="28" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">鲜榨青桔甘蔗汁</h3><div class="acard-e">Sugarcane Juice w/ Calamansi</div><p class="acard-d">熟食中心解暑王！现榨冰甘蔗水挤进两颗小青桔，清甜带微酸。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="maxwell" role="button" tabindex="0"><div class="ashop-v"><b>麦士威熟食中心</b><small>牛车水 · 佛牙寺对面 <span class="ashop-dist mono" data-dist-card="maxwell" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="seahim">海皇熟食中心 ›</button><button type="button" class="alt-text-link" data-modal="laupasat">老巴刹 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">熟食中心</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="maxwell">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Maxwell%20Food%20Centre%2C%201%20Kadayanallur%20St%2C%20Singapore%20069184&amp;destination_place_id=ChIJseQsTQ0Z2jERqpBTWF0Zf84&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
 <article class="acard" data-ag="drink" data-aidx="29"><div class="acard-img" data-modal="blancocourt" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzBDrtuAF1N44tHjMbgPatAT2wSAg5zlMO5MOU0Bx_VZ9Q2Hchy5G3w8o&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="自制薏米水"><span class="acard-cat-tag">特色饮品</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="29" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">自制薏米水</h3><div class="acard-e">Homemade Barley Water</div><p class="acard-d">南洋老摊慢熬温润薏米饮（可点冰/热），配虾面与辣咖喱极解腻。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="blancocourt" role="button" tabindex="0"><div class="ashop-v"><b>白兰阁街虾面</b><small>美芝路 · 近哈芝巷 <span class="ashop-dist mono" data-dist-card="blancocourt" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="oldairport">旧机场路熟食中心 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">招牌有售</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="blancocourt">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Blanco%20Court%20Prawn%20Mee%2C%20243%20Beach%20Rd%2C%20%2301-01%2C%20Singapore%20189754&amp;destination_place_id=ChIJJUHYrbEZ2jERVRzg3JSGR9o&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
 <article class="acard" data-ag="drink" data-aidx="30"><div class="acard-img" data-modal="nanyang-old-coffee" role="button" tabindex="0"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWeOePLlw8iiBKmgyLY-1-w5XTE_PKmDNVmiPQMTiog0DZZNnNtgt7VD7U&amp;s=10" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="南洋黑咖啡 Kopi-O"><span class="acard-cat-tag">特色饮品</span><span class="passport-stamp">✓ 已品尝</span></div><button type="button" class="stamp-fab js-only" data-action="stamp" data-aidx="30" aria-label="盖章已品尝">○</button><div class="acard-body"><div class="acard-head"><h3 class="acard-t">南洋黑咖啡 Kopi-O</h3><div class="acard-e">Kopi-O Kosong</div><p class="acard-d">传统棉布袜手冲深烘罗布斯塔咖啡，点 Kosong 无糖不加奶香气纯粹。</p></div><div class="acard-shop-min"><div class="ashop-row" data-modal="nanyang-old-coffee" role="button" tabindex="0"><div class="ashop-v"><b>南洋老咖啡</b><small>牛车水 · 桥南路 <span class="ashop-dist mono" data-dist-card="nanyang-old-coffee" style="display:none;"></span></small></div><span class="ashop-chev">›</span></div><div class="alt-shops-min"><span>也可去</span><button type="button" class="alt-text-link" data-modal="killiney-kopitiam">Killiney Kopitiam ›</button><button type="button" class="alt-text-link" data-modal="yykafei">喜园 ›</button></div><div class="ecard-foot"><span class="ecard-kicker">专卖推荐</span><div class="ecard-ghost-acts"><button type="button" class="ghost-link js-only" data-action="locate" data-id="nanyang-old-coffee">定位</button><span class="ghost-sep js-only">·</span><a class="ghost-link accent" href="https://www.google.com/maps/dir/?api=1&amp;destination=Nanyang%20Old%20Coffee%2C%20268%20South%20Bridge%20Rd%2C%20Singapore%20058817&amp;destination_place_id=ChIJVdnsLA0Z2jERKE-IxD9TvRI&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">导航 ↗</a></div></div></div></div></article>
-          <div class="empty" id="atlasEmpty">当前筛选条件下暂无风味卡片，点击上方「全部」可查看全部 31 道风味。</div>
+          <div class="empty" id="atlasEmpty">当前筛选条件下暂无风味卡片，点击上方「全部」可查看全部风味，或点右上角「+ 自建美食」记录新发现。</div>
 </div>
       </div>
     </section>
@@ -5042,6 +5123,61 @@ html:not(.no-js) .day-prev-seg .dp-btn.active {
     </div>
   </div>
 
+  <!-- Custom Flavor / Dish Creation Sheet -->
+  <div class="pmodal" id="addAtlasModal" role="dialog" aria-modal="true" aria-label="自建风味美食">
+    <div class="pm-backdrop" data-close-modal="addAtlasModal" aria-label="关闭弹窗"></div>
+    <div class="pm-sheet">
+      <div class="pm-sticky-top pm-grab-hit">
+        <span class="pm-grab" aria-hidden="true"></span>
+        <div class="pm-top-row">
+          <span class="pm-top-title">自建风味卡片 · 收录进你的风味护照</span>
+          <button type="button" class="pm-close" style="border:none;" data-close-modal="addAtlasModal" aria-label="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="sheet-pad">
+        <div class="hotel-form" style="margin-top:2px;">
+          <div class="hotel-field">
+            <label for="caNameZh">美食名称（必填）</label>
+            <input type="text" id="caNameZh" placeholder="如：猫山王榴莲 / 奶油麦片虾 / 砂锅鸡饭 / 蒜蓉啦啦" autocomplete="off">
+          </div>
+          <div class="hotel-field">
+            <label for="caNameEn">英文 / 马来名（选填 · 方便看菜单）</label>
+            <input type="text" id="caNameEn" placeholder="如：Mao Shan Wang Durian / Cereal Prawns" autocomplete="off">
+          </div>
+          <div class="cp-two-col">
+            <div class="hotel-field">
+              <label for="caAg">所属风味分类</label>
+              <select id="caAg" class="cp-select">
+                <option value="main">主食硬菜</option>
+                <option value="snack">咸口小吃</option>
+                <option value="dessert">甜品糕点</option>
+                <option value="drink">特色饮品</option>
+              </select>
+            </div>
+            <div class="hotel-field">
+              <label>护照盖章</label>
+              <label class="cp-chk-lbl"><input type="checkbox" id="caStampNow" checked><span>保存时直接盖章 ✓</span></label>
+            </div>
+          </div>
+          <div class="hotel-field">
+            <label for="caDesc">风味特点 / 赏味笔记（选填）</label>
+            <input type="text" id="caDesc" placeholder="如：芽笼路边现开、果肉金黄苦甜绵密，超惊艳！" autocomplete="off">
+          </div>
+          <div class="hotel-field">
+            <label for="caShopSel">关联推荐店铺（选填 · 选后自带详情与导航）</label>
+            <select id="caShopSel" class="cp-select">
+              <option value="">暂不关联店铺（仅记录风味）</option>
+            </select>
+          </div>
+        </div>
+        <div class="sh-actions" style="margin-top:16px;">
+          <button type="button" class="btn-outline" data-close-modal="addAtlasModal">取消</button>
+          <button type="button" class="btn-solid" id="btnCaSave">保存进风味护照</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Serverless Companion Sync Sheet (URL Hash & Sync Code) -->
   <div class="pmodal" id="syncModal" role="dialog" aria-modal="true" aria-label="同伴行程同步">
     <div class="pm-backdrop" data-close-modal="syncModal" aria-label="关闭弹窗"></div>
@@ -5170,6 +5306,7 @@ const WISH_KEY = 'sg_trip_wishlist_v1';
 const PLAN_KEY = 'sg_trip_custom_plan_v1';
 const CUSTOM_PLACES_KEY = 'sg_trip_custom_places_v1';
 const ATLAS_KEY = 'sg_trip_atlas_passport_v1';
+const CUSTOM_ATLAS_KEY = 'sg_trip_custom_atlas_v1';
 const DEFAULT_HOTEL = { name: '我的住处（明古连 / 密驼路）', address: 'Middle Rd / Bencoolen St, Singapore', lat: 1.3008, lng: 103.8521 };
 const BASE_ITEM_COUNT = ITEMS.length;
 const DAY_WEEKDAYS = [6, 0, 1, 2, 3];
@@ -5200,6 +5337,7 @@ const state = {
   atlasEaten: new Set(),
   atlasFilter: 'all',
   customPlaces: [],
+  customAtlas: [],
   userPos: null,
   gpsWatchId: null,
   gpsPendingCenter: false,
@@ -5505,34 +5643,166 @@ function openAddPlaceModal(preselectDayIdx) {
   openModalEl('addPlaceModal');
 }
 
-/* --- Atlas Flavor Passport --- */
-const ATLAS_TOTAL = 31;
-const ATLAS_CAT_TOTALS = { main: 8, snack: 6, dessert: 6, drink: 11 };
+/* --- Atlas Flavor Passport (53 Curated + Unlimited Custom Dishes) --- */
+const ATLAS_BASE_COUNT = 53;
+const ATLAS_AG_META = {
+  main:    { label: '主食硬菜', color: '#A84A3E', icon: 'bowl' },
+  snack:   { label: '咸口小吃', color: '#8C6239', icon: 'flame' },
+  dessert: { label: '甜品糕点', color: '#6E5A7E', icon: 'cup' },
+  drink:   { label: '特色饮品', color: '#3B526B', icon: 'cup' }
+};
 
+function loadCustomAtlas() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(CUSTOM_ATLAS_KEY) || '[]');
+    if (Array.isArray(arr)) {
+      state.customAtlas = arr.filter(x => x && x.id && x.zh).map(x => ({
+        id: String(x.id),
+        ag: ATLAS_AG_META[x.ag] ? x.ag : 'main',
+        zh: String(x.zh).trim(),
+        en: String(x.en || '').trim(),
+        desc: String(x.desc || '').trim(),
+        shopId: x.shopId ? String(x.shopId) : ''
+      }));
+    }
+  } catch (e) {}
+}
+function saveCustomAtlas() {
+  try { localStorage.setItem(CUSTOM_ATLAS_KEY, JSON.stringify(state.customAtlas)); } catch (e) {}
+}
 function loadAtlasPassport() {
   try {
     const arr = JSON.parse(localStorage.getItem(ATLAS_KEY) || '[]');
-    if (Array.isArray(arr)) state.atlasEaten = new Set(arr.map(Number).filter(n => n >= 0 && n < ATLAS_TOTAL));
+    if (Array.isArray(arr)) {
+      const customIds = new Set(state.customAtlas.map(x => x.id));
+      state.atlasEaten = new Set(arr.map(v => String(v)).filter(k => {
+        if (customIds.has(k)) return true;
+        const n = Number(k);
+        return /^\d+$/.test(k) && n >= 0 && n < ATLAS_BASE_COUNT;
+      }));
+    }
   } catch (e) {}
 }
 function saveAtlasPassport() {
   try { localStorage.setItem(ATLAS_KEY, JSON.stringify([...state.atlasEaten])); } catch (e) {}
 }
-function getPassportRank(cnt) {
-  if (cnt <= 0) return '寻味新人 · 待启程';
-  if (cnt <= 4) return '初访南洋';
-  if (cnt <= 10) return '狮城觅食者';
-  if (cnt <= 18) return '熟食中心达人';
-  if (cnt <= 25) return '南洋风味鉴赏家';
-  if (cnt < ATLAS_TOTAL) return '狮城味蕾行家';
-  return '🏆 新加坡美食大满贯';
+
+function createCustomAtlasCardEl(item) {
+  const m = ATLAS_AG_META[item.ag] || ATLAS_AG_META.main;
+  const shop = item.shopId ? ITEM_MAP[item.shopId] : null;
+  const stamped = state.atlasEaten.has(item.id);
+  const art = document.createElement('article');
+  art.className = 'acard is-custom-atlas' + (stamped ? ' stamped' : '');
+  art.dataset.ag = item.ag;
+  art.dataset.aidx = item.id;
+
+  const shopBlock = shop ? `
+    <div class="acard-shop-min">
+      <div class="ashop-row" data-modal="${escHtml(shop.id)}" role="button" tabindex="0">
+        <div class="ashop-v"><b>${escHtml(shop.nameZh)}</b><small>${escHtml(shop.area)} <span class="ashop-dist mono" data-dist-card="${escHtml(shop.id)}" style="display:none;"></span></small></div>
+        <span class="ashop-chev">›</span>
+      </div>
+      <div class="ecard-foot">
+        <span class="ecard-kicker">★ 自建风味</span>
+        <div class="ecard-ghost-acts">
+          <button type="button" class="ghost-link danger js-only" data-action="delete-custom-atlas" data-aidx="${escHtml(item.id)}">删除</button>
+          <span class="ghost-sep js-only">·</span>
+          <button type="button" class="ghost-link js-only" data-action="locate" data-id="${escHtml(shop.id)}">定位</button>
+          <span class="ghost-sep js-only">·</span>
+          <a class="ghost-link accent" href="${escHtml(gmapsDirUrl(shop, 'transit'))}" target="_blank" rel="noopener noreferrer">导航 ↗</a>
+        </div>
+      </div>
+    </div>` : `
+    <div class="acard-shop-min">
+      <div class="ecard-foot" style="margin-top:0;padding-top:0;border-top:none;">
+        <span class="ecard-kicker">★ 自建风味记录</span>
+        <div class="ecard-ghost-acts">
+          <button type="button" class="ghost-link danger js-only" data-action="delete-custom-atlas" data-aidx="${escHtml(item.id)}">删除</button>
+        </div>
+      </div>
+    </div>`;
+
+  art.innerHTML = `
+    <div class="acard-img is-loaded is-fallback"${shop ? ` data-modal="${escHtml(shop.id)}" role="button" tabindex="0"` : ''}>
+      <div class="img-fallback" style="background:linear-gradient(135deg, ${m.color} 0%, ${m.color}cc 100%)">
+        <span class="img-fb-badge">${catSvg(m.icon)}</span>
+        <span class="img-fb-lbl">自建 · ${escHtml(m.label)}</span>
+      </div>
+      <span class="acard-cat-tag">${escHtml(m.label)}</span>
+      <span class="passport-stamp">✓ 已品尝</span>
+    </div>
+    <button type="button" class="stamp-fab js-only${stamped ? ' stamped' : ''}" data-action="stamp" data-aidx="${escHtml(item.id)}" aria-label="盖章已品尝">${stamped ? '✓' : '○'}</button>
+    <div class="acard-body">
+      <div class="acard-head">
+        <h3 class="acard-t">${escHtml(item.zh)}</h3>
+        ${item.en ? `<div class="acard-e">${escHtml(item.en)}</div>` : ''}
+        <p class="acard-d">${escHtml(item.desc || '旅途中自定义收录的狮城美味。')}</p>
+      </div>
+      ${shopBlock}
+    </div>`;
+  return art;
 }
+
+function mountCustomAtlasCards() {
+  const grid = document.getElementById('atlasGrid');
+  if (!grid) return;
+  grid.querySelectorAll('.acard.is-custom-atlas').forEach(el => el.remove());
+  for (let i = state.customAtlas.length - 1; i >= 0; i--) {
+    grid.insertBefore(createCustomAtlasCardEl(state.customAtlas[i]), grid.firstChild);
+  }
+}
+
+function deleteCustomAtlas(id) {
+  const target = state.customAtlas.find(x => x.id === id);
+  if (!target) return;
+  state.customAtlas = state.customAtlas.filter(x => x.id !== id);
+  state.atlasEaten.delete(id);
+  saveCustomAtlas();
+  saveAtlasPassport();
+  mountCustomAtlasCards();
+  renderAtlasPassport();
+  showToast(`已删除自建风味「${target.zh}」`);
+}
+
+function openAddAtlasModal() {
+  ['caNameZh', 'caNameEn', 'caDesc'].forEach(k => { const el = document.getElementById(k); if (el) el.value = ''; });
+  const agSel = document.getElementById('caAg');
+  const curAg = (document.querySelector('input[name="ag"]:checked') || { id: 'ag-all' }).id;
+  const agRev = { 'ag-main': 'main', 'ag-snack-r': 'snack', 'ag-dessert': 'dessert', 'ag-drink': 'drink' };
+  if (agSel) agSel.value = agRev[curAg] || 'main';
+  const chk = document.getElementById('caStampNow');
+  if (chk) chk.checked = true;
+  const shopSel = document.getElementById('caShopSel');
+  if (shopSel) {
+    const foodShops = ITEMS.filter(r => r.group === 'food').concat(ITEMS.filter(r => r.group !== 'food'));
+    shopSel.innerHTML = '<option value="">暂不关联店铺（仅记录风味）</option>' +
+      foodShops.map(r => `<option value="${escHtml(r.id)}">${escHtml(r.nameZh)}（${escHtml(r.area)}）</option>`).join('');
+  }
+  openModalEl('addAtlasModal');
+}
+
+function getPassportRank(cnt, total) {
+  if (cnt <= 0) return '寻味新人 · 待启程';
+  const ratio = total > 0 ? cnt / total : 0;
+  if (cnt >= total) return '🏆 新加坡美食大满贯';
+  if (ratio >= 0.72) return '狮城味蕾传奇';
+  if (ratio >= 0.48) return '南洋风味鉴赏家';
+  if (ratio >= 0.28) return '熟食中心达人';
+  if (cnt >= 5) return '狮城觅食者';
+  return '初访南洋';
+}
+
 function renderAtlasPassport() {
   const counts = { main: 0, snack: 0, dessert: 0, drink: 0 };
+  const totals = { main: 0, snack: 0, dessert: 0, drink: 0 };
+  let totalAll = 0;
+
   document.querySelectorAll('#atlasGrid .acard').forEach(card => {
-    const idx = Number(card.dataset.aidx);
+    const key = String(card.dataset.aidx);
     const ag = card.dataset.ag;
-    const stamped = state.atlasEaten.has(idx);
+    totalAll++;
+    if (totals[ag] !== undefined) totals[ag]++;
+    const stamped = state.atlasEaten.has(key);
     if (stamped && counts[ag] !== undefined) counts[ag]++;
     card.classList.toggle('stamped', stamped);
     const btn = card.querySelector('.stamp-fab');
@@ -5544,21 +5814,29 @@ function renderAtlasPassport() {
     card.classList.toggle('pp-hidden', hide);
   });
 
-  const totalDone = state.atlasEaten.size;
-  const pct = Math.round((totalDone / ATLAS_TOTAL) * 100);
+  const totalDone = counts.main + counts.snack + counts.dessert + counts.drink;
+  const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
   const rankEl = document.getElementById('ppRank');
-  if (rankEl) rankEl.textContent = getPassportRank(totalDone);
+  if (rankEl) rankEl.textContent = getPassportRank(totalDone, totalAll);
   const cntEl = document.getElementById('ppCount');
-  if (cntEl) cntEl.textContent = `${totalDone} / ${ATLAS_TOTAL}`;
+  if (cntEl) cntEl.textContent = `${totalDone} / ${totalAll}`;
   const fillEl = document.getElementById('ppBarFill');
   if (fillEl) fillEl.style.width = pct + '%';
 
-  Object.keys(ATLAS_CAT_TOTALS).forEach(k => {
+  const navLbl = document.getElementById('navAtlasLbl');
+  if (navLbl) navLbl.textContent = `图鉴 (${totalAll})`;
+  const lAll = document.getElementById('agLblAll'); if (lAll) lAll.textContent = `全部 ${totalAll}`;
+  const lMain = document.getElementById('agLblMain'); if (lMain) lMain.textContent = `主食硬菜 (${totals.main})`;
+  const lSnack = document.getElementById('agLblSnack'); if (lSnack) lSnack.textContent = `咸口小吃 (${totals.snack})`;
+  const lDes = document.getElementById('agLblDessert'); if (lDes) lDes.textContent = `甜品糕点 (${totals.dessert})`;
+  const lDrk = document.getElementById('agLblDrink'); if (lDrk) lDrk.textContent = `特色饮品 (${totals.drink})`;
+
+  ['main', 'snack', 'dessert', 'drink'].forEach(k => {
     const el = document.getElementById('ppCat-' + k);
     if (el) {
-      el.textContent = `${counts[k]}/${ATLAS_CAT_TOTALS[k]}`;
+      el.textContent = `${counts[k]}/${totals[k]}`;
       const pill = el.closest('.pp-cat-pill');
-      if (pill) pill.classList.toggle('all-done', counts[k] >= ATLAS_CAT_TOTALS[k]);
+      if (pill) pill.classList.toggle('all-done', totals[k] > 0 && counts[k] >= totals[k]);
     }
   });
   document.querySelectorAll('#ppFilterSeg .pp-fbtn').forEach(b => {
@@ -5665,6 +5943,9 @@ function buildSyncPayload() {
       r.id, r.nameZh, r.nameEn === r.nameZh ? '' : r.nameEn, r.area, r.category, r.paymentType, r.why, Number(r.lat.toFixed(5)), Number(r.lng.toFixed(5))
     ]);
   }
+  if (state.customAtlas.length) {
+    payload.ua = state.customAtlas.map(x => [x.id, x.ag, x.zh, x.en || '', x.desc || '', x.shopId || '']);
+  }
   return payload;
 }
 
@@ -5675,6 +5956,7 @@ function summarizeSyncPayload(p) {
   if (p.u && p.u.length) parts.push(`${p.u.length} 个自建新地点`);
   if (p.w && p.w.length) parts.push(`${p.w.length} 处心愿单`);
   if (p.c && p.c.length) parts.push(`${p.c.length} 处已打卡`);
+  if (p.ua && p.ua.length) parts.push(`${p.ua.length} 道自建美食`);
   if (p.a && p.a.length) parts.push(`${p.a.length} 道风味盖章`);
   if ((p.sd && p.sd.length) || (p.sc && p.sc.length)) parts.push(`${(p.sd || []).length} 项手信勾选`);
   if (p.h) parts.push('自定义住处坐标');
@@ -5697,6 +5979,7 @@ function applySyncPayload(p, mode) {
     state.wishlist.clear();
     state.checked.clear();
     state.atlasEaten.clear();
+    state.customAtlas = [];
     state.souvDone.clear();
     state.souvCustom = [];
     state.hotel = Object.assign({}, DEFAULT_HOTEL);
@@ -5741,7 +6024,30 @@ function applySyncPayload(p, mode) {
   // 3. Sets (wishlist, checked, atlas, souvenirs)
   if (Array.isArray(p.w)) p.w.forEach(id => { if (ITEM_MAP[id]) state.wishlist.add(id); });
   if (Array.isArray(p.c)) p.c.forEach(id => { if (ITEM_MAP[id]) state.checked.add(id); });
-  if (Array.isArray(p.a)) p.a.forEach(n => { const x = Number(n); if (x >= 0 && x < ATLAS_TOTAL) state.atlasEaten.add(x); });
+  if (Array.isArray(p.ua)) {
+    const haveCa = new Set(state.customAtlas.map(x => x.id));
+    p.ua.forEach(arr => {
+      if (!Array.isArray(arr) || arr.length < 3 || !arr[0] || !arr[2] || haveCa.has(String(arr[0]))) return;
+      state.customAtlas.push({
+        id: String(arr[0]),
+        ag: ATLAS_AG_META[arr[1]] ? arr[1] : 'main',
+        zh: String(arr[2]),
+        en: String(arr[3] || ''),
+        desc: String(arr[4] || ''),
+        shopId: String(arr[5] || '')
+      });
+      haveCa.add(String(arr[0]));
+    });
+  }
+  if (Array.isArray(p.a)) {
+    const caIds = new Set(state.customAtlas.map(x => x.id));
+    p.a.forEach(v => {
+      const k = String(v);
+      if (caIds.has(k) || (/^\d+$/.test(k) && Number(k) >= 0 && Number(k) < ATLAS_BASE_COUNT)) {
+        state.atlasEaten.add(k);
+      }
+    });
+  }
   if (Array.isArray(p.sd)) p.sd.forEach(id => state.souvDone.add(id));
   if (Array.isArray(p.sc)) {
     const have = new Set(state.souvCustom.map(x => x.id));
@@ -5760,11 +6066,13 @@ function applySyncPayload(p, mode) {
   saveCustomPlan();
   saveWishlist();
   saveChecked();
+  saveCustomAtlas();
   saveAtlasPassport();
   saveSouvenirs();
   saveHotel();
 
   mountCustomCards();
+  mountCustomAtlasCards();
   renderAllDayPanes();
   renderAtlasPassport();
   renderSouvenirModal(false);
@@ -5811,6 +6119,7 @@ async function checkUrlSyncHash() {
 }
 
 loadCustomPlaces();
+loadCustomAtlas();
 loadAtlasPassport();
 loadCustomPlan();
 
@@ -8843,15 +9152,22 @@ document.addEventListener('click', e => {
       closeModalEl('placeModal', () => deleteCustomPlace(id));
       return;
     }
+    if (a === 'open-add-atlas') { openAddAtlasModal(); return; }
+    if (a === 'delete-custom-atlas') {
+      e.stopPropagation();
+      deleteCustomAtlas(String(act.dataset.aidx || ''));
+      return;
+    }
     if (a === 'stamp') {
       e.stopPropagation();
-      const idx = Number(act.dataset.aidx);
-      if (state.atlasEaten.has(idx)) { state.atlasEaten.delete(idx); showToast('已取消该道风味盖章'); }
+      const key = String(act.dataset.aidx);
+      const totalNow = ATLAS_BASE_COUNT + state.customAtlas.length;
+      if (state.atlasEaten.has(key)) { state.atlasEaten.delete(key); showToast('已取消该道风味盖章'); }
       else {
-        state.atlasEaten.add(idx);
+        state.atlasEaten.add(key);
         const card = act.closest('.acard');
         const dishName = card && card.querySelector('.acard-t') ? card.querySelector('.acard-t').textContent : '风味';
-        showToast(`✓ 已盖章「${dishName}」(${state.atlasEaten.size}/${ATLAS_TOTAL})`);
+        showToast(`✓ 已盖章「${dishName}」(${state.atlasEaten.size}/${totalNow})`);
       }
       saveAtlasPassport();
       renderAtlasPassport();
@@ -9136,6 +9452,31 @@ if (btnCpSave) {
     showToast(`已自建「${nameZh}」` + (dayVal !== '' ? `并排入 ${DAYS[Number(dayVal)].tab}` : '并上架地图'));
   });
 }
+const btnCaSave = document.getElementById('btnCaSave');
+if (btnCaSave) {
+  btnCaSave.addEventListener('click', () => {
+    const zh = (document.getElementById('caNameZh').value || '').trim();
+    if (!zh) {
+      showToast('请先填写美食名称');
+      document.getElementById('caNameZh').focus();
+      return;
+    }
+    const en = (document.getElementById('caNameEn').value || '').trim();
+    const ag = document.getElementById('caAg').value || 'main';
+    const desc = (document.getElementById('caDesc').value || '').trim();
+    const shopId = document.getElementById('caShopSel').value || '';
+    const stampNow = document.getElementById('caStampNow').checked;
+    const id = 'ca-' + Date.now().toString(36).slice(-6);
+    state.customAtlas.push({ id, ag, zh, en, desc, shopId });
+    if (stampNow) state.atlasEaten.add(id);
+    saveCustomAtlas();
+    saveAtlasPassport();
+    mountCustomAtlasCards();
+    renderAtlasPassport();
+    closeModalEl('addAtlasModal');
+    showToast(stampNow ? `✓ 已收录「${zh}」并盖章` : `已将「${zh}」收入风味护照`);
+  });
+}
 
 const btnCopySyncUrl = document.getElementById('btnCopySyncUrl');
 if (btnCopySyncUrl) {
@@ -9240,13 +9581,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
-['placeModal', 'souvenirModal', 'hotelModal', 'filterModal', 'showCardModal', 'addStopModal', 'addPlaceModal', 'syncModal'].forEach(bindSwipeDismiss);
+['placeModal', 'souvenirModal', 'hotelModal', 'filterModal', 'showCardModal', 'addStopModal', 'addPlaceModal', 'addAtlasModal', 'syncModal'].forEach(bindSwipeDismiss);
 bindModalStickyTitle();
 bindCarouselAutoFly();
 document.documentElement.classList.remove('no-js');
 applyViewDensity(state.viewDensity, false);
 initImageResilience();
 mountCustomCards();
+mountCustomAtlasCards();
 renderAllDayPanes();
 renderAtlasPassport();
 renderSouvenirModal(false);
