@@ -1,5 +1,5 @@
 // Singapore Travel Guide — Lightweight Offline Service Worker
-const CACHE_NAME = 'sg-trip-guide-v4';
+const CACHE_NAME = 'sg-trip-guide-v5';
 const CORE_ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', event => {
