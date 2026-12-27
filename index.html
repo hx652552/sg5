@@ -1550,6 +1550,16 @@ html:not(.no-js) #v-plan:checked ~ .shell .desk-nav label[for="v-plan"], html:no
 }
 .ecard-ghost-acts .ghost-link.go-pill { padding: 4px 12px; }
 
+
+/* ================= BUGFIX POLISH: MAP HEIGHT, LEGEND SCROLL, SILENT REFRESH ================= */
+.map-stage { top: 54px; height: calc(100vh - 54px); }
+.day-pane.tl-no-anim .tl-row { animation: none !important; }
+@media (max-width: 900px) {
+  #v-plan:checked ~ .shell .map-box { height: 232px !important; }
+  #v-plan:checked ~ .shell .legend-panel { max-height: 168px; -webkit-overflow-scrolling: touch; }
+  #v-map:checked ~ .shell .legend-panel { max-height: 56vh; }
+}
+
 </style>
 </head>
 <body>
@@ -2619,10 +2629,12 @@ function saveHotel() { try { localStorage.setItem(HOTEL_KEY, JSON.stringify(stat
 function saveSouvenirs() { try { localStorage.setItem(SOUV_KEY, JSON.stringify({ done: [...state.souvDone], custom: state.souvCustom })); } catch (e) {} }
 try { const vd = localStorage.getItem(DENSITY_KEY); if (vd === 'compact' || vd === 'gallery') state.viewDensity = vd; } catch (e) {}
 function saveDensity() { try { localStorage.setItem(DENSITY_KEY, state.viewDensity); } catch (e) {} }
-try {
-  const wl = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
-  if (Array.isArray(wl)) state.wishlist = new Set(wl.filter(id => ITEM_MAP[id]));
-} catch (e) {}
+function loadWishlist() {
+  try {
+    const wl = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
+    if (Array.isArray(wl)) state.wishlist = new Set(wl.filter(id => ITEM_MAP[id]));
+  } catch (e) {}
+}
 function saveWishlist() { try { localStorage.setItem(WISH_KEY, JSON.stringify([...state.wishlist])); } catch (e) {} }
 
 function stopCoordOrName(r) {
@@ -3389,6 +3401,7 @@ async function checkUrlSyncHash() {
 }
 
 loadCustomPlaces();
+loadWishlist();
 loadCustomAtlas();
 loadAtlasPassport();
 loadCustomPlan();
@@ -3555,6 +3568,19 @@ function syncRealDateUi(autoSelectToday) {
   }
 }
 function hm(s) { const [h, m] = s.split(':').map(Number); return h * 60 + m; }
+function parseStopTimeRange(timeStr) {
+  const matches = String(timeStr || '').match(/\b\d{1,2}:\d{2}\b/g);
+  if (!matches || !matches.length) return null;
+  const times = matches.map(hm).filter(v => !isNaN(v));
+  if (!times.length) return null;
+  if (String(timeStr).includes('或') && times.length >= 2) {
+    return { start: Math.min(...times), end: Math.max(...times) + 90 };
+  }
+  const start = times[0];
+  let end = times.length >= 2 ? times[1] : null;
+  if (end !== null && end <= start) end += 1440;
+  return { start, end };
+}
 function openState(hours) {
   if (state.timeView !== 'now') {
     const wd = String(state.timeView);
@@ -3878,7 +3904,7 @@ function gmapsLegUrl(prev, cur, mode) {
     + '&travelmode=' + (mode || 'transit');
 }
 
-function renderDayPane(dayIdx) {
+function renderDayPane(dayIdx, opts) {
   const pane = document.getElementById('dayPane' + dayIdx);
   const d = DAYS[dayIdx];
   if (!pane || !d) return;
@@ -3921,7 +3947,7 @@ function renderDayPane(dayIdx) {
     const isAct = state.focusedId === r.id ? ' tl-active' : '';
     const isInlineEdit = isEditing && state.editingStopIdx === idx;
     let transitHtml = '';
-    if (idx > 0) {
+    if (idx > 0 && ITEM_MAP[d.stops[idx - 1].id]) {
       const pr = ITEM_MAP[d.stops[idx - 1].id];
       const useDrive = r.id === 'att-zoo' || r.id === 'att-nightsafari' || pr.id === 'att-zoo' || pr.id === 'att-nightsafari';
       const legMode = useDrive ? 'driving' : (legMeters <= 1050 ? 'walking' : 'transit');
@@ -4065,7 +4091,7 @@ function renderDayPane(dayIdx) {
     }
   }
 
-  pane.innerHTML = `
+  const nextHtml = `
     ${focusCardHtml}
     <div class="day-summary">
       <div class="day-hd-row">
@@ -4085,6 +4111,14 @@ function renderDayPane(dayIdx) {
       </div>
     </div>
     <div class="tl-list">${listHtml}</div>`;
+  if (opts && opts.silent) {
+    if (pane._lastHtml === nextHtml) return;
+    pane.classList.add('tl-no-anim');
+  } else {
+    pane.classList.remove('tl-no-anim');
+  }
+  pane._lastHtml = nextHtml;
+  pane.innerHTML = nextHtml;
 }
 
 function renderAllDayPanes() {
@@ -5441,7 +5475,7 @@ function renderMapLayers(keepView, instant) {
   }
   routeLayer.clearLayers(); markerLayer.clearLayers(); markerIdx = {}; itemToMarkerKey = {};
   const routeIds = new Set(d.stops.map(s => s.id));
-  const pts = d.stops.map(s => [ITEM_MAP[s.id].lat, ITEM_MAP[s.id].lng]);
+  const pts = d.stops.filter(s => ITEM_MAP[s.id]).map(s => [ITEM_MAP[s.id].lat, ITEM_MAP[s.id].lng]);
   let mainRouteLine = null;
   if (pts.length >= 2 && !state.legendCat) {
     L.polyline(pts, { color: '#ffffff', weight: 7.5, opacity: 0.92, lineJoin: 'round' }).addTo(routeLayer);
@@ -5845,6 +5879,7 @@ function lockTlScroll(ms) {
 }
 
 function syncTimelineScrollFocus() {
+  if (window.innerWidth <= 900) return;
   if (tlScrollLock || document.querySelector('.pmodal.open')) return;
   const planChecked = document.getElementById('v-plan') && document.getElementById('v-plan').checked;
   if (!planChecked || state.mscope !== 'route' || state.legendCat) return;
@@ -5884,6 +5919,9 @@ function focusStopFromTimeline(id) {
   if (!r) return;
   lockTlScroll(900);
   setFocusedPin(id, { fromTimeline: true });
+  if (window.innerWidth <= 900) {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }
   if (!map || state.bm === 'iframe') return;
   if (!itemToMarkerKey[id]) {
     state.legendCat = null;
@@ -6241,7 +6279,7 @@ function hexKml(h, a) { const x = (h||'#111827').replace('#',''); return ((a||'f
 function downloadKml() {
   const styles = Object.entries(CAT_META).map(([k, v]) => `<Style id="s-${k}"><IconStyle><color>${hexKml(v.color)}</color><scale>1</scale></IconStyle></Style>`).join('') +
     DAYS.map(d => `<Style id="r-${d.id}"><LineStyle><color>${hexKml(d.routeColor,'cc')}</color><width>4</width></LineStyle></Style>`).join('');
-  const routes = DAYS.map(d => `<Placemark><name>${xmlEsc(d.fullTitle)}</name><styleUrl>#r-${d.id}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${d.stops.map(s=>ITEM_MAP[s.id].lng+','+ITEM_MAP[s.id].lat+',0').join(' ')}</coordinates></LineString></Placemark>`).join('');
+  const routes = DAYS.map(d => `<Placemark><name>${xmlEsc(d.fullTitle)}</name><styleUrl>#r-${d.id}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${d.stops.filter(s=>ITEM_MAP[s.id]).map(s=>ITEM_MAP[s.id].lng+','+ITEM_MAP[s.id].lat+',0').join(' ')}</coordinates></LineString></Placemark>`).join('');
   const pins = ITEMS.map(it => `<Placemark><name>${xmlEsc(it.nameZh)}</name><description>${xmlEsc(it.why + '\n地址：' + it.address)}</description><styleUrl>#s-${it.category}</styleUrl><Point><coordinates>${it.lng},${it.lat},0</coordinates></Point></Placemark>`).join('');
   const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>新加坡吃玩路线志</name>${styles}<Folder><name>${DAYS.length}日行程路径</name>${routes}</Folder><Folder><name>全部${ITEMS.length}个地点</name>${pins}</Folder></Document></kml>`;
   try {
@@ -7233,8 +7271,12 @@ setTimeout(syncAllSliders, 180);
 syncScrollElevation();
 setInterval(() => {
   refreshUi(false);
-  renderDayPane(state.dayIdx);
-}, 15000);
+  const curPane = document.getElementById('dayPane' + state.dayIdx);
+  const hasArmed = curPane && curPane.querySelector('.confirm-armed');
+  if (state.editPlanDay === null && !hasArmed) {
+    renderDayPane(state.dayIdx, { silent: true });
+  }
+}, 30000);
 initLeafletAsync();
 
 
